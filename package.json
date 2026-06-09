@@ -21,7 +21,7 @@
     "preview": "nuxt preview",
     "generate": "nuxt generate",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:migrate": "node --env-file-if-exists=.env server/database/migrate.mjs",
     "db:studio": "drizzle-kit studio",
     "postinstall": "nuxt prepare",
     "lint": "run-p -l lint:eslint lint:prettier lint:stylelint",
