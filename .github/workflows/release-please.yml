@@ -1,0 +1,26 @@
+# release-please — drives version bumps + CHANGELOG.md from Conventional Commits.
+#
+# How it works: on every push to main, release-please maintains an open PR
+# ("chore: release X.Y.Z") that aggregates pending Conventional Commits. When
+# merged, it tags the release, publishes a GitHub Release, and updates
+# CHANGELOG.md + package.json version.
+
+name: Release Please
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with:
+          release-type: node
+          # Customize releases as the project evolves: see
+          # https://github.com/googleapis/release-please/blob/main/docs/customizing.md

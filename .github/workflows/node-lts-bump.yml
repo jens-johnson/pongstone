@@ -1,0 +1,96 @@
+# Node LTS auto-bump — checks weekly for a new active Node LTS major and opens
+# a PR bumping .nvmrc, engines.node, and any workflow `node-version` pins.
+#
+# Why custom: Dependabot doesn't track .nvmrc or workflow node-version fields.
+
+name: Node LTS bump
+
+on:
+  schedule:
+    # Tuesdays at 09:00 UTC.
+    - cron: '0 9 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Determine highest active Node LTS
+        id: lts
+        run: |
+          set -euo pipefail
+          # Fetch Node release index; pick the highest major that's currently in
+          # active LTS (lts is a string, not false, AND not in maintenance only).
+          # Note: nodejs.org marks releases as "lts": "<Codename>" for both
+          # active + maintenance. We use the schedule API to disambiguate.
+          schedule=$(curl -fsSL https://raw.githubusercontent.com/nodejs/Release/main/schedule.json)
+          today=$(date -u +%Y-%m-%d)
+          # Find majors where start <= today <= end AND lts <= today.
+          active=$(echo "$schedule" | jq -r --arg today "$today" '
+            to_entries
+            | map(select(
+                (.value.lts != null) and
+                (.value.lts <= $today) and
+                (.value.maintenance > $today)
+              ))
+            | map(.key)
+            | sort
+            | last
+          ' | sed 's/v//')
+
+          if [ -z "$active" ] || [ "$active" = "null" ]; then
+            echo "Could not determine active LTS major; aborting." >&2
+            exit 1
+          fi
+          echo "major=$active" >> "$GITHUB_OUTPUT"
+          echo "Active LTS major: $active"
+
+      - name: Compare against current pin
+        id: diff
+        run: |
+          current=$(tr -d 'v[:space:]' < .nvmrc)
+          target=${{ steps.lts.outputs.major }}
+          if [ "$current" = "$target" ]; then
+            echo "No change needed (current $current == target $target)."
+            echo "needs_bump=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "needs_bump=true" >> "$GITHUB_OUTPUT"
+            echo "current=$current" >> "$GITHUB_OUTPUT"
+            echo "target=$target" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Bump pins
+        if: steps.diff.outputs.needs_bump == 'true'
+        run: |
+          target=${{ steps.diff.outputs.target }}
+          echo "$target" > .nvmrc
+          # Update engines.node in package.json
+          jq --arg target "$target" '.engines.node = ">=" + $target + ".0.0"' package.json > package.json.tmp
+          mv package.json.tmp package.json
+
+      - name: Create PR
+        if: steps.diff.outputs.needs_bump == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/node-lts-bump
+          commit-message: 'chore(deps): bump Node LTS to ${{ steps.diff.outputs.target }}'
+          title: 'chore(deps): bump Node LTS ${{ steps.diff.outputs.current }} → ${{ steps.diff.outputs.target }}'
+          labels: |
+            automated
+            dependencies
+            node-version
+          body: |
+            Automatic bump to the latest active Node LTS major.
+
+            - `.nvmrc`: `${{ steps.diff.outputs.current }}` → `${{ steps.diff.outputs.target }}`
+            - `engines.node` updated in `package.json`
+
+            Verify CI passes before merging. If it doesn't, the upstream Node
+            release may have introduced a breaking change that needs a code
+            update.

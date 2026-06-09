@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# bin/check — the "did I break anything" one-liner. Runs every gate CI runs,
+# in CI's order, fail-fast. Use before pushing.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+# shellcheck source=lib/preflight.sh
+. bin/lib/preflight.sh
+preflight
+
+print_banner
+
+run_step() {
+  local label="$1"; shift
+  log_step "$label"
+  "$@"
+  log_ok "$label passed"
+}
+
+run_step "Lint"          pnpm lint
+run_step "Typecheck"     pnpm typecheck
+run_step "Unit tests"    pnpm test:unit
+run_step "Build"         pnpm build
+run_step "E2E tests"     pnpm test:e2e
+
+echo
+log_ok "All checks passed. Ship it."

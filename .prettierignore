@@ -1,0 +1,14 @@
+.nuxt
+.output
+.nitro
+.cache
+dist
+node_modules
+coverage
+playwright-report
+test-results
+pnpm-lock.yaml
+*.min.js
+*.min.css
+.claude/ascii-header.txt
+tests/e2e/__snapshots__/**

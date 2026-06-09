@@ -1,0 +1,78 @@
+# Nuxt build output
+.nuxt
+.output
+.nitro
+.cache
+dist
+
+# Dependencies
+node_modules
+.pnpm-store
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Environment files (commit only .env.example)
+.env
+.env.*
+!.env.example
+
+# Editor / IDE
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.recommended.json
+.idea
+*.iml
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+.directory
+.Trash-*
+
+# Test output
+coverage
+.nyc_output
+test-results
+playwright-report
+blob-report
+playwright/.cache
+tests/e2e/**/*-actual.png
+tests/e2e/**/*-diff.png
+# Platform-specific snapshot baselines — devs work on Mac/Windows, CI on
+# Linux. We commit Linux baselines only (CI is the source of truth) and
+# gitignore the rest. To regenerate Linux baselines locally, use:
+#   docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.60.0-jammy \
+#     bash -c "corepack enable && pnpm install --frozen-lockfile && pnpm test:e2e:update-snapshots"
+tests/e2e/**/*-darwin.png
+tests/e2e/**/*-win32.png
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+
+# Generated
+.claude/ascii-header.txt
+
+# Claude Code session-local permission overrides (machine-specific)
+.claude/settings.local.json

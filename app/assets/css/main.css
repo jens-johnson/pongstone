@@ -1,0 +1,153 @@
+/* ===========================================================================
+ * Pongstone — main stylesheet
+ *
+ * Tailwind v4 CSS-first config. All design tokens live in the @theme block
+ * below; Tailwind generates `bg-*`, `text-*`, `border-*` utilities from them
+ * automatically. Brand: Amethyst-on-Onyx, dark-first. See
+ * .claude/resources/branding/brand-spec.md for rationale + verified AA ratios.
+ * ========================================================================= */
+
+@import 'tailwindcss';
+
+/* ---------------------------------------------------------------------------
+ * Design tokens — DARK theme is the default (jewel tones glow on near-black).
+ *
+ *   --color-bg            page background (onyx)
+ *   --color-bg-elevated   cards, modals, anything one layer above bg
+ *   --color-fg            primary text on bg
+ *   --color-muted         secondary text, borders, dividers
+ *   --color-accent        amethyst — interactive, links, primary buttons
+ *   --color-accent-fg     text color on accent surfaces
+ *   --color-{opal,sapphire,peridot}  game-mode gems (chips, route accents)
+ *   --color-{state}       semantic states (success/warning/danger/info)
+ *
+ *   --font-sans      body text (Inter)
+ *   --font-display   headings + wordmark (Outfit)
+ *   --font-mono      code, kbd, tabular numerals
+ * ------------------------------------------------------------------------- */
+
+@theme {
+  --color-bg: oklch(16% 0.012 285); /* #0D0D12 */
+  --color-bg-elevated: oklch(21% 0.015 285); /* #17171F */
+  --color-fg: oklch(95% 0.005 285); /* #EEEEF2 */
+  --color-muted: oklch(74% 0.02 285); /* #A9A9B7 — AA on bg + bg-elevated */
+
+  --color-accent: oklch(70% 0.16 300); /* amethyst #AE84F2 */
+  --color-accent-fg: oklch(16% 0.012 285);
+
+  /* Game-mode gems. */
+  --color-opal: oklch(86% 0.045 250); /* #BBD4EE */
+  --color-sapphire: oklch(62% 0.16 255); /* #3986E4 */
+  --color-peridot: oklch(84% 0.165 128); /* #ABDE60 */
+
+  /* Semantic states — verified AA against their -fg. */
+  --color-success: oklch(72% 0.17 150);
+  --color-success-fg: oklch(16% 0.012 285);
+  --color-warning: oklch(80% 0.16 80);
+  --color-warning-fg: oklch(20% 0.02 80);
+  --color-danger: oklch(64% 0.21 25);
+  --color-danger-fg: oklch(16% 0.012 285);
+  --color-info: oklch(72% 0.13 230);
+  --color-info-fg: oklch(16% 0.012 285);
+
+  --font-sans:
+    'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji';
+  --font-display: 'Outfit', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, Consolas, monospace;
+}
+
+/* ---------------------------------------------------------------------------
+ * Light theme — opt-in override of the dark default. Kicks in when the OS
+ * prefers light (unless forced dark via data-theme), OR manually via
+ * `<html data-theme="light">`. Same tokens; tuned values.
+ * ------------------------------------------------------------------------- */
+
+@layer base {
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme='dark']) {
+      --color-bg: oklch(99% 0.003 285); /* #FBFBFE */
+      --color-bg-elevated: oklch(97.5% 0.004 285); /* #F6F6F9 */
+      --color-fg: oklch(22% 0.02 285); /* #191924 */
+      --color-muted: oklch(47% 0.02 285); /* #595966 */
+
+      --color-accent: oklch(50% 0.21 300); /* deeper amethyst #7935C6 */
+      --color-accent-fg: oklch(99% 0.003 285);
+
+      --color-sapphire: oklch(52% 0.18 255);
+      --color-peridot: oklch(60% 0.16 128);
+
+      --color-success: oklch(50% 0.15 150);
+      --color-success-fg: oklch(99% 0.003 285);
+      --color-danger: oklch(52% 0.21 25);
+      --color-danger-fg: oklch(99% 0.003 285);
+      --color-info: oklch(50% 0.14 230);
+      --color-info-fg: oklch(99% 0.003 285);
+    }
+  }
+
+  :root[data-theme='light'] {
+    --color-bg: oklch(99% 0.003 285);
+    --color-bg-elevated: oklch(97.5% 0.004 285);
+    --color-fg: oklch(22% 0.02 285);
+    --color-muted: oklch(47% 0.02 285);
+    --color-accent: oklch(50% 0.21 300);
+    --color-accent-fg: oklch(99% 0.003 285);
+    --color-sapphire: oklch(52% 0.18 255);
+    --color-peridot: oklch(60% 0.16 128);
+    --color-success: oklch(50% 0.15 150);
+    --color-success-fg: oklch(99% 0.003 285);
+    --color-danger: oklch(52% 0.21 25);
+    --color-danger-fg: oklch(99% 0.003 285);
+    --color-info: oklch(50% 0.14 230);
+    --color-info-fg: oklch(99% 0.003 285);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Global base styles
+ * ------------------------------------------------------------------------- */
+
+@layer base {
+  html {
+    /* Smooth scroll, but respect reduced-motion preference. */
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  body {
+    font-family: var(--font-sans);
+    /* Inter: tabular figures + slashed zero for dense stat/score tables. */
+    font-feature-settings: 'cv05', 'tnum', 'zero';
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Focus-visible default — accessible and clean. */
+  :where(a, button, [role='button'], input, select, textarea):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+  }
+
+  /* Selection color follows the accent. */
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-accent-fg);
+  }
+}

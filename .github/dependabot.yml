@@ -1,0 +1,33 @@
+# Dependabot — https://docs.github.com/code-security/dependabot
+# Weekly bumps for npm + GH Actions. Node LTS handled by node-lts-bump workflow.
+
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: '/'
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    groups:
+      # Group dev dependencies into one PR to cut noise.
+      dev-deps:
+        dependency-type: development
+        update-types: [minor, patch]
+      # Group all minor/patch prod bumps too.
+      prod-deps:
+        dependency-type: production
+        update-types: [minor, patch]
+    labels:
+      - dependencies
+      - automated
+
+  - package-ecosystem: github-actions
+    directory: '/'
+    schedule:
+      interval: weekly
+      day: monday
+    labels:
+      - dependencies
+      - automated
+      - github-actions

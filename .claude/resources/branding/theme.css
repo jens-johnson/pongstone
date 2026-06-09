@@ -1,0 +1,90 @@
+/* ===========================================================================
+ * Pongstone — design tokens (Amethyst-on-Onyx, dark-first)
+ *
+ * Drop-in replacement for the @theme + dark/light blocks in
+ * app/assets/css/main.css once the repo is scaffolded from the template.
+ * All fg/bg/accent pairs verified WCAG AA (see brand-spec.md for ratios).
+ *
+ * NOTE: dark is the DEFAULT here (jewel tones glow on near-black). The
+ * template ships light-as-default, so the media-query / data-theme blocks
+ * are inverted relative to the template — light becomes the override.
+ * ========================================================================= */
+
+@theme {
+  /* --- Dark theme: the default (onyx surfaces, amethyst accent) --------- */
+  --color-bg: oklch(16% 0.012 285); /* onyx            #0D0D12 */
+  --color-bg-elevated: oklch(21% 0.015 285); /* raised surface  #17171F */
+  --color-fg: oklch(95% 0.005 285); /* near-white      #EEEEF2 */
+  --color-muted: oklch(74% 0.02 285); /* secondary text  #A9A9B7 */
+
+  --color-accent: oklch(70% 0.16 300); /* amethyst        #AE84F2 */
+  --color-accent-fg: oklch(16% 0.012 285); /* onyx text on accent      */
+
+  /* Game-mode gems — used for chips, route accents, charts. */
+  --color-opal: oklch(86% 0.045 250); /* pearl-blue      #BBD4EE */
+  --color-sapphire: oklch(62% 0.16 255); /* sapphire        #3986E4 */
+  --color-peridot: oklch(84% 0.165 128); /* yellow-green    #ABDE60 */
+
+  /* Semantic states (verified AA against their -fg). */
+  --color-success: oklch(72% 0.17 150);
+  --color-success-fg: oklch(16% 0.012 285);
+  --color-warning: oklch(80% 0.16 80);
+  --color-warning-fg: oklch(20% 0.02 80);
+  --color-danger: oklch(64% 0.21 25);
+  --color-danger-fg: oklch(16% 0.012 285);
+  --color-info: oklch(72% 0.13 230);
+  --color-info-fg: oklch(16% 0.012 285);
+
+  /* Fonts — loaded via @nuxtjs/google-fonts (Outfit display, Inter body). */
+  --font-sans:
+    'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji';
+  --font-display: 'Outfit', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, Consolas, monospace;
+}
+
+/* ---------------------------------------------------------------------------
+ * Light theme — opt-in override of the dark default. Kicks in when the OS
+ * prefers light (unless forced dark), OR manually via data-theme="light".
+ * ------------------------------------------------------------------------- */
+
+@layer base {
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme='dark']) {
+      --color-bg: oklch(99% 0.003 285); /* #FBFBFE */
+      --color-bg-elevated: oklch(97.5% 0.004 285); /* #F6F6F9 */
+      --color-fg: oklch(22% 0.02 285); /* #191924 */
+      --color-muted: oklch(47% 0.02 285); /* #595966 */
+
+      --color-accent: oklch(50% 0.21 300); /* deeper amethyst #7935C6 */
+      --color-accent-fg: oklch(99% 0.003 285);
+
+      --color-sapphire: oklch(52% 0.18 255);
+      --color-peridot: oklch(60% 0.16 128);
+
+      --color-success: oklch(50% 0.15 150);
+      --color-success-fg: oklch(99% 0.003 285);
+      --color-danger: oklch(52% 0.21 25);
+      --color-danger-fg: oklch(99% 0.003 285);
+      --color-info: oklch(50% 0.14 230);
+      --color-info-fg: oklch(99% 0.003 285);
+    }
+  }
+
+  :root[data-theme='light'] {
+    --color-bg: oklch(99% 0.003 285);
+    --color-bg-elevated: oklch(97.5% 0.004 285);
+    --color-fg: oklch(22% 0.02 285);
+    --color-muted: oklch(47% 0.02 285);
+    --color-accent: oklch(50% 0.21 300);
+    --color-accent-fg: oklch(99% 0.003 285);
+    --color-sapphire: oklch(52% 0.18 255);
+    --color-peridot: oklch(60% 0.16 128);
+    --color-success: oklch(50% 0.15 150);
+    --color-success-fg: oklch(99% 0.003 285);
+    --color-danger: oklch(52% 0.21 25);
+    --color-danger-fg: oklch(99% 0.003 285);
+    --color-info: oklch(50% 0.14 230);
+    --color-info-fg: oklch(99% 0.003 285);
+  }
+}

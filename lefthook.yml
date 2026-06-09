@@ -1,0 +1,25 @@
+# Lefthook — git hooks that ship with the repo.
+# https://lefthook.dev/configuration/
+#
+# Installed automatically via `prepare` script on `pnpm install`.
+# Bypass any individual hook with: `LEFTHOOK_EXCLUDE=<name> git commit`
+# Skip everything (use sparingly): `LEFTHOOK=0 git commit`
+
+pre-commit:
+  parallel: true
+  commands:
+    lint-staged:
+      run: pnpm exec lint-staged
+
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm exec commitlint --edit {1}
+
+pre-push:
+  parallel: false
+  commands:
+    typecheck:
+      run: pnpm typecheck
+    unit-tests:
+      run: pnpm test:unit

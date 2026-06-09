@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# bin/test — run the full test suite (unit + E2E) with a summary.
+# Pass --unit or --e2e to scope.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+# shellcheck source=lib/preflight.sh
+. bin/lib/preflight.sh
+preflight
+
+mode="${1:-all}"
+
+case "$mode" in
+  --unit|unit)
+    log_step "Running unit tests"
+    exec pnpm test:unit
+    ;;
+  --e2e|e2e)
+    log_step "Running E2E tests"
+    exec pnpm test:e2e
+    ;;
+  --all|all|"")
+    log_step "Running unit tests"
+    pnpm test:unit
+    log_step "Running E2E tests"
+    pnpm test:e2e
+    log_ok "All tests passed"
+    ;;
+  *)
+    die "Unknown test mode: $mode (use --unit, --e2e, or omit for both)"
+    ;;
+esac

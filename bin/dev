@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# bin/dev — start the Nuxt dev server with a friendly banner + preflight checks.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+# shellcheck source=lib/preflight.sh
+. bin/lib/preflight.sh
+preflight
+
+print_banner
+log_step "Starting Nuxt dev server"
+log_dim "  http://localhost:${PORT:-3000}"
+echo
+
+exec pnpm dev "$@"

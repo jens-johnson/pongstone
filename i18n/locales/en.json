@@ -1,0 +1,35 @@
+{
+  "site": {
+    "title": "Pongstone",
+    "footer": "© {year} Jens Johnson. All rights reserved."
+  },
+  "a11y": {
+    "skipToContent": "Skip to content",
+    "primaryNav": "Primary navigation",
+    "languageSwitcher": "Language"
+  },
+  "home": {
+    "title": "Welcome",
+    "description": "A Nuxt 4 SSR starter with batteries included.",
+    "heading": "Hello, world.",
+    "subheading": "This template ships with Tailwind v4, Pinia, i18n, analytics, full test coverage, and Claude-aware tooling. Replace this page with your own.",
+    "apiDemo": {
+      "heading": "Server route demo",
+      "description": "The text below was fetched from /api/hello via useFetch during SSR. Replace with real server logic."
+    },
+    "storeDemo": {
+      "heading": "Pinia store demo",
+      "description": "The counter below uses the bundled useCounterStore. Replace with real state.",
+      "countLabel": "Current count is {count}",
+      "increment": "Increment counter",
+      "decrement": "Decrement counter"
+    },
+    "themePreview": {
+      "heading": "Design tokens",
+      "description": "These are the CSS variables defined in assets/css/main.css. They drive every color in the template.",
+      "displaySample": "The quick brown fox — display font",
+      "sansSample": "The quick brown fox jumps over the lazy dog — sans body text",
+      "monoSample": "const fox = jumps_over(lazy_dog); // mono code"
+    }
+  }
+}

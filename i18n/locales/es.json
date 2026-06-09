@@ -1,0 +1,35 @@
+{
+  "site": {
+    "title": "Pongstone",
+    "footer": "© {year} Jens Johnson. Todos los derechos reservados."
+  },
+  "a11y": {
+    "skipToContent": "Saltar al contenido",
+    "primaryNav": "Navegación principal",
+    "languageSwitcher": "Idioma"
+  },
+  "home": {
+    "title": "Bienvenido",
+    "description": "Una plantilla Nuxt 4 SSR con baterías incluidas.",
+    "heading": "Hola, mundo.",
+    "subheading": "Esta plantilla incluye Tailwind v4, Pinia, i18n, analítica, cobertura completa de pruebas y herramientas compatibles con Claude. Reemplaza esta página con la tuya.",
+    "apiDemo": {
+      "heading": "Demo de ruta de servidor",
+      "description": "El texto siguiente se obtuvo de /api/hello mediante useFetch durante SSR. Reemplaza con lógica real de servidor."
+    },
+    "storeDemo": {
+      "heading": "Demo de store Pinia",
+      "description": "El contador siguiente usa useCounterStore incluido. Reemplaza con estado real.",
+      "countLabel": "El conteo actual es {count}",
+      "increment": "Incrementar contador",
+      "decrement": "Disminuir contador"
+    },
+    "themePreview": {
+      "heading": "Tokens de diseño",
+      "description": "Estas son las variables CSS definidas en assets/css/main.css. Controlan todos los colores de la plantilla.",
+      "displaySample": "El rápido zorro marrón — fuente display",
+      "sansSample": "El rápido zorro marrón salta sobre el perro perezoso — texto sans",
+      "monoSample": "const zorro = salta_sobre(perro_perezoso); // mono code"
+    }
+  }
+}

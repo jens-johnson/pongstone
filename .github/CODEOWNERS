@@ -1,0 +1,6 @@
+# CODEOWNERS — https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+#
+# Auto-assigns reviewers to PRs based on touched files.
+# Pattern: <glob> <@owner1> <@owner2>
+
+* @{{GITHUB_USERNAME}}
