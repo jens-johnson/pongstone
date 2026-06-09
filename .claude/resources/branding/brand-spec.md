@@ -8,33 +8,33 @@
 ## Concept
 
 A gemology lens on competitive ping-pong. The mark is a line-art table-tennis
-paddle whose blade face *is* a brilliant-cut diamond (faceted handle echoes the
+paddle whose blade face _is_ a brilliant-cut diamond (faceted handle echoes the
 cut). Tone: modern, sophisticated, minimal, expensive — jewel tones glowing on
 near-black.
 
 ## Palette
 
-Master brand accent is **amethyst** (violet) — deliberately *outside* the three
+Master brand accent is **amethyst** (violet) — deliberately _outside_ the three
 game-mode hues (blue / green / opal-pearl) so modes read as their own gems and
 never clash with the brand. Onyx near-black base. Tokens are OKLCH (Tailwind v4
 CSS-first), so hue/chroma stay constant while lightness is tuned for contrast.
 
-| Token            | Dark (default) | Light       | Role                              |
-| ---------------- | -------------- | ----------- | --------------------------------- |
-| `bg`             | `#0D0D12`      | `#FBFBFE`   | page background (onyx / paper)    |
-| `bg-elevated`    | `#17171F`      | `#F6F6F9`   | cards, modals, raised surfaces    |
-| `fg`             | `#EEEEF2`      | `#191924`   | primary text                      |
-| `muted`          | `#A9A9B7`      | `#595966`   | secondary text, borders, dividers |
-| `accent`         | `#AE84F2`      | `#7935C6`   | amethyst — links, primary actions |
-| `accent-fg`      | onyx           | paper       | text on accent surfaces           |
+| Token         | Dark (default) | Light     | Role                              |
+| ------------- | -------------- | --------- | --------------------------------- |
+| `bg`          | `#0D0D12`      | `#FBFBFE` | page background (onyx / paper)    |
+| `bg-elevated` | `#17171F`      | `#F6F6F9` | cards, modals, raised surfaces    |
+| `fg`          | `#EEEEF2`      | `#191924` | primary text                      |
+| `muted`       | `#A9A9B7`      | `#595966` | secondary text, borders, dividers |
+| `accent`      | `#AE84F2`      | `#7935C6` | amethyst — links, primary actions |
+| `accent-fg`   | onyx           | paper     | text on accent surfaces           |
 
 ### Game-mode gems
 
-| Mode       | Play          | Dark      |
-| ---------- | ------------- | --------- |
-| `opal`     | Singles 1v1   | `#BBD4EE` (pearl-blue; pairs with an iridescent gradient for hero use) |
-| `sapphire` | Doubles 2v2   | `#3986E4` |
-| `peridot`  | Cut-throat 1v1v1 | `#ABDE60` |
+| Mode       | Play             | Dark                                                                   |
+| ---------- | ---------------- | ---------------------------------------------------------------------- |
+| `opal`     | Singles 1v1      | `#BBD4EE` (pearl-blue; pairs with an iridescent gradient for hero use) |
+| `sapphire` | Doubles 2v2      | `#3986E4`                                                              |
+| `peridot`  | Cut-throat 1v1v1 | `#ABDE60`                                                              |
 
 ### Verified WCAG AA contrast (computed, not eyeballed)
 
@@ -47,7 +47,7 @@ leaves room for hover/disabled state shifts without dropping below AA.
 ## Typography (via `@nuxtjs/google-fonts`)
 
 - **Outfit** — display / headings / wordmark. Closest open analog to the
-  proprietary *Google Sans* used in the original Sketch wordmark: sharp,
+  proprietary _Google Sans_ used in the original Sketch wordmark: sharp,
   even-stroke geometric. Weights 600/700/800.
 - **Inter** — body / UI / data. Workhorse legibility for leaderboards, box
   scores, possession logs; enable tabular numerals for stat tables.
@@ -63,7 +63,7 @@ leaves room for hover/disabled state shifts without dropping below AA.
 
 ## Material influence
 
-Take Material *principles* — elevation (bg → bg-elevated), state layers on
+Take Material _principles_ — elevation (bg → bg-elevated), state layers on
 interactive surfaces, and motion that respects `prefers-reduced-motion` — but
 implement them in the template's own Tailwind component system. No Material
 component library (per the template's "build our own primitives" decision).

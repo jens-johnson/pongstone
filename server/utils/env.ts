@@ -32,6 +32,9 @@ export const envSchema = z.object({
       .default(''),
   }),
 
+  /** Neon Postgres pooled connection string (server-only). */
+  databaseUrl: z.string().url('DATABASE_URL must be a valid connection URL'),
+
   // Server-only secrets — add as needed:
   // apiSecret: z.string().min(32, 'API_SECRET must be at least 32 chars'),
 })

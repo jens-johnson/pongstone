@@ -23,7 +23,10 @@
         --display: 'Outfit', system-ui, sans-serif;
         --sans: 'Inter', system-ui, sans-serif;
       }
-      * { box-sizing: border-box; margin: 0; }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
       body {
         background: var(--bg);
         color: var(--fg);
@@ -31,16 +34,33 @@
         padding: 56px 64px;
         width: 1200px;
       }
-      .head { display: flex; align-items: center; gap: 28px; margin-bottom: 8px; }
-      .logo { height: 108px; width: auto; object-fit: contain; }
+      .head {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        margin-bottom: 8px;
+      }
+      .logo {
+        height: 108px;
+        width: auto;
+        object-fit: contain;
+      }
       .wordmark {
         font-family: var(--display);
         font-weight: 800;
         font-size: 64px;
         letter-spacing: 0.04em;
       }
-      .tagline { color: var(--muted); font-size: 18px; margin: 4px 0 0 124px; }
-      .rule { height: 1px; background: #2a2a35; margin: 36px 0; }
+      .tagline {
+        color: var(--muted);
+        font-size: 18px;
+        margin: 4px 0 0 124px;
+      }
+      .rule {
+        height: 1px;
+        background: #2a2a35;
+        margin: 36px 0;
+      }
       h2 {
         font-family: var(--display);
         font-weight: 600;
@@ -50,16 +70,32 @@
         color: var(--muted);
         margin-bottom: 18px;
       }
-      .swatches { display: flex; gap: 16px; }
-      .sw { flex: 1; }
+      .swatches {
+        display: flex;
+        gap: 16px;
+      }
+      .sw {
+        flex: 1;
+      }
       .chip {
         height: 88px;
         border-radius: 14px;
         border: 1px solid #2a2a35;
       }
-      .sw .name { font-weight: 600; font-size: 14px; margin-top: 10px; }
-      .sw .hex { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-      .modes { display: flex; gap: 16px; }
+      .sw .name {
+        font-weight: 600;
+        font-size: 14px;
+        margin-top: 10px;
+      }
+      .sw .hex {
+        color: var(--muted);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+      .modes {
+        display: flex;
+        gap: 16px;
+      }
       .mode {
         flex: 1;
         background: var(--bg-elev);
@@ -67,15 +103,57 @@
         border-radius: 16px;
         padding: 20px 22px;
       }
-      .mode .dot { width: 34px; height: 34px; border-radius: 50%; margin-bottom: 14px; }
-      .mode .gem { font-family: var(--display); font-weight: 700; font-size: 22px; }
-      .mode .desc { color: var(--muted); font-size: 14px; margin-top: 2px; }
-      .cols { display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; align-items: start; }
-      .spec-display { font-family: var(--display); font-weight: 800; font-size: 52px; line-height: 1.05; }
-      .spec-sub { font-family: var(--display); font-weight: 600; font-size: 22px; margin-top: 18px; }
-      .spec-body { font-size: 16px; line-height: 1.6; color: var(--fg); margin-top: 14px; max-width: 46ch; }
-      .spec-label { color: var(--muted); font-size: 13px; margin-top: 10px; }
-      .ui { display: flex; flex-direction: column; gap: 16px; }
+      .mode .dot {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        margin-bottom: 14px;
+      }
+      .mode .gem {
+        font-family: var(--display);
+        font-weight: 700;
+        font-size: 22px;
+      }
+      .mode .desc {
+        color: var(--muted);
+        font-size: 14px;
+        margin-top: 2px;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr;
+        gap: 48px;
+        align-items: start;
+      }
+      .spec-display {
+        font-family: var(--display);
+        font-weight: 800;
+        font-size: 52px;
+        line-height: 1.05;
+      }
+      .spec-sub {
+        font-family: var(--display);
+        font-weight: 600;
+        font-size: 22px;
+        margin-top: 18px;
+      }
+      .spec-body {
+        font-size: 16px;
+        line-height: 1.6;
+        color: var(--fg);
+        margin-top: 14px;
+        max-width: 46ch;
+      }
+      .spec-label {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 10px;
+      }
+      .ui {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
       .btn {
         font-family: var(--display);
         font-weight: 700;
@@ -87,7 +165,11 @@
         padding: 14px 22px;
         text-align: center;
       }
-      .btn.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+      .btn.ghost {
+        background: transparent;
+        color: var(--accent);
+        border: 1.5px solid var(--accent);
+      }
       .stat {
         background: var(--bg-elev);
         border: 1px solid #2a2a35;
@@ -97,14 +179,19 @@
         justify-content: space-between;
         align-items: baseline;
       }
-      .stat .k { color: var(--muted); font-size: 14px; }
+      .stat .k {
+        color: var(--muted);
+        font-size: 14px;
+      }
       .stat .v {
         font-family: var(--display);
         font-weight: 800;
         font-size: 30px;
         font-variant-numeric: tabular-nums;
       }
-      .v .accent { color: var(--accent); }
+      .v .accent {
+        color: var(--accent);
+      }
     </style>
   </head>
   <body>
@@ -114,26 +201,60 @@
         <div class="wordmark">PONGSTONE</div>
       </div>
     </div>
-    <div class="tagline">Every point is a gem. — gemology-themed ping-pong leagues, scores & stats.</div>
+    <div class="tagline">
+      Every point is a gem. — gemology-themed ping-pong leagues, scores & stats.
+    </div>
 
     <div class="rule"></div>
 
     <h2>Core palette · dark-first · verified WCAG AA</h2>
     <div class="swatches">
-      <div class="sw"><div class="chip" style="background:#0d0d12"></div><div class="name">Onyx / bg</div><div class="hex">#0D0D12</div></div>
-      <div class="sw"><div class="chip" style="background:#17171f"></div><div class="name">Elevated</div><div class="hex">#17171F</div></div>
-      <div class="sw"><div class="chip" style="background:#eeeef2"></div><div class="name">Foreground</div><div class="hex">#EEEEF2</div></div>
-      <div class="sw"><div class="chip" style="background:#a9a9b7"></div><div class="name">Muted</div><div class="hex">#A9A9B7</div></div>
-      <div class="sw"><div class="chip" style="background:#ae84f2"></div><div class="name">Amethyst / accent</div><div class="hex">#AE84F2</div></div>
+      <div class="sw">
+        <div class="chip" style="background: #0d0d12"></div>
+        <div class="name">Onyx / bg</div>
+        <div class="hex">#0D0D12</div>
+      </div>
+      <div class="sw">
+        <div class="chip" style="background: #17171f"></div>
+        <div class="name">Elevated</div>
+        <div class="hex">#17171F</div>
+      </div>
+      <div class="sw">
+        <div class="chip" style="background: #eeeef2"></div>
+        <div class="name">Foreground</div>
+        <div class="hex">#EEEEF2</div>
+      </div>
+      <div class="sw">
+        <div class="chip" style="background: #a9a9b7"></div>
+        <div class="name">Muted</div>
+        <div class="hex">#A9A9B7</div>
+      </div>
+      <div class="sw">
+        <div class="chip" style="background: #ae84f2"></div>
+        <div class="name">Amethyst / accent</div>
+        <div class="hex">#AE84F2</div>
+      </div>
     </div>
 
     <div class="rule"></div>
 
     <h2>Game modes</h2>
     <div class="modes">
-      <div class="mode"><div class="dot" style="background:#bbd4ee"></div><div class="gem">Opal</div><div class="desc">Singles · 1v1</div></div>
-      <div class="mode"><div class="dot" style="background:#3986e4"></div><div class="gem">Sapphire</div><div class="desc">Doubles · 2v2</div></div>
-      <div class="mode"><div class="dot" style="background:#abde60"></div><div class="gem">Peridot</div><div class="desc">Cut-throat · 1v1v1</div></div>
+      <div class="mode">
+        <div class="dot" style="background: #bbd4ee"></div>
+        <div class="gem">Opal</div>
+        <div class="desc">Singles · 1v1</div>
+      </div>
+      <div class="mode">
+        <div class="dot" style="background: #3986e4"></div>
+        <div class="gem">Sapphire</div>
+        <div class="desc">Doubles · 2v2</div>
+      </div>
+      <div class="mode">
+        <div class="dot" style="background: #abde60"></div>
+        <div class="gem">Peridot</div>
+        <div class="desc">Cut-throat · 1v1v1</div>
+      </div>
     </div>
 
     <div class="rule"></div>
@@ -145,8 +266,8 @@
         <div class="spec-label">Outfit — display / headings / wordmark</div>
         <div class="spec-sub">Sharp, even-stroke geometric.</div>
         <div class="spec-body">
-          Inter carries the body: leaderboards, box scores, live possession logs
-          and dense stat tables stay crisp at small sizes. 0123456789
+          Inter carries the body: leaderboards, box scores, live possession logs and dense stat
+          tables stay crisp at small sizes. 0123456789
         </div>
         <div class="spec-label">Inter — body / UI / tabular numerals</div>
       </div>
@@ -154,8 +275,12 @@
         <h2>In context</h2>
         <button class="btn">Start live game</button>
         <button class="btn ghost">Register retroactively</button>
-        <div class="stat"><span class="k">Win rate</span><span class="v"><span class="accent">71</span>%</span></div>
-        <div class="stat"><span class="k">Clarity grade</span><span class="v"><span class="accent">VVS</span></span></div>
+        <div class="stat">
+          <span class="k">Win rate</span><span class="v"><span class="accent">71</span>%</span>
+        </div>
+        <div class="stat">
+          <span class="k">Clarity grade</span><span class="v"><span class="accent">VVS</span></span>
+        </div>
       </div>
     </div>
   </body>

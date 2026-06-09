@@ -131,6 +131,7 @@
 
   body {
     font-family: var(--font-sans);
+
     /* Inter: tabular figures + slashed zero for dense stat/score tables. */
     font-feature-settings: 'cv05', 'tnum', 'zero';
     text-rendering: optimizeLegibility;

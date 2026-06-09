@@ -1,6 +1,6 @@
 # Project Kickoff — Pongstone
 
-> Status: **Branding locked · repo scaffolded · data model in design**
+> Status: **Branding locked · repo scaffolded · data model built (schema + migrations)**
 > Author: Claude (Opus 4.8) + Jens
 > Date: 2026-06-09
 
@@ -14,24 +14,24 @@ source of truth for conventions.
 
 ## 1. Locked decisions (2026-06-09)
 
-| Area            | Decision |
-| --------------- | -------- |
-| **Brand**       | Amethyst-on-Onyx, **dark-first**. Outfit (display) + Inter (body) via `@nuxtjs/google-fonts`. Tokens + verified-AA palette + logo in [`../resources/branding/`](../resources/branding/). |
-| **Repo**        | `jens-johnson/pongstone` on GitHub. |
-| **Game modes**  | Opal (1v1), Sapphire (2v2), Peridot (1v1v1 cut-throat). Games to 11 or 21, win by 2. |
-| **Live games**  | Single-device capture for MVP. Multi-device live sync (spectators) = later phase. |
-| **Material**    | Material *principles* (elevation, state layers, motion) in our own Tailwind component system — no Material component library. |
-| **DB / Auth**   | NeonDB + Drizzle; OIDC via `nuxt-auth-utils` (Google + GitHub). Both deferred by the template — Pongstone builds them first (candidates to backport). |
+| Area           | Decision                                                                                                                                                                                 |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Brand**      | Amethyst-on-Onyx, **dark-first**. Outfit (display) + Inter (body) via `@nuxtjs/google-fonts`. Tokens + verified-AA palette + logo in [`../resources/branding/`](../resources/branding/). |
+| **Repo**       | `jens-johnson/pongstone` on GitHub.                                                                                                                                                      |
+| **Game modes** | Opal (1v1), Sapphire (2v2), Peridot (1v1v1 cut-throat). Games to 11 or 21, win by 2.                                                                                                     |
+| **Live games** | Single-device capture for MVP. Multi-device live sync (spectators) = later phase.                                                                                                        |
+| **Material**   | Material _principles_ (elevation, state layers, motion) in our own Tailwind component system — no Material component library.                                                            |
+| **DB / Auth**  | NeonDB + Drizzle; OIDC via `nuxt-auth-utils` (Google + GitHub). Both deferred by the template — Pongstone builds them first (candidates to backport).                                    |
 
 ---
 
-## 2. Domain model (in design — not yet built)
+## 2. Domain model (built — `server/database/schema.ts`)
 
 ### 2.1 User vs Player (the key split)
 
 - **User** — an authenticated account (Google/GitHub OIDC). Has profile attrs
   (first/last/email/username).
-- **Player (a.k.a. league member)** — a roster entry *within a league*. A
+- **Player (a.k.a. league member)** — a roster entry _within a league_. A
   commissioner can create a Player before that person ever signs in
   ("unclaimed"), then it's **claimed**/linked to a User on auth. This is what
   makes "admins add players" work without forcing everyone to onboard first.
@@ -65,10 +65,13 @@ log) and are flagged `summary-only`.
 
 ### 2.5 Atomicity / dedup (5-minute window)
 
-"Same player-set + mode within 5 min = the same game." Not a plain unique
-index (sliding window). Enforce via a transactional check / advisory lock on a
-normalized **game key** (sorted participant ids + mode), plus an in-progress
-lock for live games.
+"Same player-set + mode within 5 min = the same game." Implemented as a
+Postgres **EXCLUDE constraint** (`games_dedupe_window_excl`, migration 0001):
+a normalized `dedupe_key` (sorted participant ids + mode) with `=`, plus a
+forward `tstzrange(started_at, started_at + 5min)` with `&&` overlap — two
+games share a key only if started < 5 min apart. Declarative and race-proof,
+so no advisory locks needed (works with the stateless Neon HTTP driver).
+Abandoned games are exempt. App computes `dedupe_key` at insert time.
 
 ---
 
@@ -85,12 +88,12 @@ derived from the overall rating. New/low players start at **I**.
 **The "Pongstone Report"** — a GIA-style grading report per player/team, four
 facets:
 
-| C           | Means            | Driven by                                   | Graded as |
-| ----------- | ---------------- | ------------------------------------------- | --------- |
-| **Cut**     | Skill (the marquee C, as in real diamonds) | Glicko rating          | Excellent → Poor |
-| **Color**   | Dominance / manner of winning | point margin, blowout rate   | D (colorless/best) → Z |
-| **Clarity** | Consistency / few "inclusions" | result variance + box-score errors (airballs, self-caused lets) | FL → I |
-| **Carat**   | Weight / body of work | games + points logged; rating confidence (inverse RD) | a growing carat number |
+| C           | Means                                      | Driven by                                                       | Graded as              |
+| ----------- | ------------------------------------------ | --------------------------------------------------------------- | ---------------------- |
+| **Cut**     | Skill (the marquee C, as in real diamonds) | Glicko rating                                                   | Excellent → Poor       |
+| **Color**   | Dominance / manner of winning              | point margin, blowout rate                                      | D (colorless/best) → Z |
+| **Clarity** | Consistency / few "inclusions"             | result variance + box-score errors (airballs, self-caused lets) | FL → I                 |
+| **Carat**   | Weight / body of work                      | games + points logged; rating confidence (inverse RD)           | a growing carat number |
 
 Note: capture rally-log + box-score data from day one so Color and Clarity are
 computable even though the full Report may ship after MVP. Gem-themed

@@ -20,7 +20,7 @@ export default defineNitroPlugin((_nitroApp) => {
   // Validate and throw on failure — Nitro will surface the message and abort.
   validateEnv({
     public: config.public,
-    // Add server-only fields here as the schema grows.
+    databaseUrl: config.databaseUrl,
   })
 
   // Successful validation gets a single confirmation log so first-boot is

@@ -50,8 +50,8 @@ export default defineNuxtConfig({
   // Strict runtime config split.
   runtimeConfig: {
     // Server-only secrets (override via NUXT_* env vars in production).
-    // Example:
-    // apiSecret: '',
+    // Neon pooled connection string — set DATABASE_URL (or NUXT_DATABASE_URL).
+    databaseUrl: process.env.DATABASE_URL ?? '',
 
     public: {
       // Exposed to the browser. Override via NUXT_PUBLIC_* env vars.
@@ -113,7 +113,10 @@ export default defineNuxtConfig({
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: 'Gemology-themed ping-pong league, score, and stats tracking.' },
+        {
+          name: 'description',
+          content: 'Gemology-themed ping-pong league, score, and stats tracking.',
+        },
       ],
       link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     },
