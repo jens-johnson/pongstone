@@ -8,6 +8,19 @@
     "primaryNav": "Navegación principal",
     "languageSwitcher": "Idioma"
   },
+  "auth": {
+    "signIn": "Iniciar sesión",
+    "signOut": "Cerrar sesión"
+  },
+  "login": {
+    "title": "Inicia sesión en Pongstone",
+    "subtitle": "Registra tus partidos y sube en los rangos de claridad.",
+    "continueWith": "Continuar con {provider}",
+    "error": {
+      "oauth": "Algo salió mal al iniciar sesión. Inténtalo de nuevo.",
+      "email": "No pudimos obtener un correo de esa cuenta. Prueba con otro proveedor."
+    }
+  },
   "home": {
     "title": "Bienvenido",
     "description": "Una plantilla Nuxt 4 SSR con baterías incluidas.",

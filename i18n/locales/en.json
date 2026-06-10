@@ -8,6 +8,19 @@
     "primaryNav": "Primary navigation",
     "languageSwitcher": "Language"
   },
+  "auth": {
+    "signIn": "Sign in",
+    "signOut": "Sign out"
+  },
+  "login": {
+    "title": "Sign in to Pongstone",
+    "subtitle": "Track your matches and climb the clarity ranks.",
+    "continueWith": "Continue with {provider}",
+    "error": {
+      "oauth": "Something went wrong signing in. Please try again.",
+      "email": "We couldn't get an email from that account. Try another provider."
+    }
+  },
   "home": {
     "title": "Welcome",
     "description": "A Nuxt 4 SSR starter with batteries included.",

@@ -18,9 +18,22 @@ export default defineNitroPlugin((_nitroApp) => {
   const config = useRuntimeConfig()
 
   // Validate and throw on failure — Nitro will surface the message and abort.
+  // Auth secrets are read straight from process.env (the source of truth) so
+  // this doesn't couple to nuxt-auth-utils' runtimeConfig shape.
   validateEnv({
     public: config.public,
     databaseUrl: config.databaseUrl,
+    session: { password: process.env.NUXT_SESSION_PASSWORD ?? '' },
+    oauth: {
+      google: {
+        clientId: process.env.NUXT_OAUTH_GOOGLE_CLIENT_ID ?? '',
+        clientSecret: process.env.NUXT_OAUTH_GOOGLE_CLIENT_SECRET ?? '',
+      },
+      github: {
+        clientId: process.env.NUXT_OAUTH_GITHUB_CLIENT_ID ?? '',
+        clientSecret: process.env.NUXT_OAUTH_GITHUB_CLIENT_SECRET ?? '',
+      },
+    },
   })
 
   // Successful validation gets a single confirmation log so first-boot is

@@ -7,6 +7,14 @@
 <script setup lang="ts">
 // --- Composables -----------------------------------------------------------
 const { t } = useI18n()
+const localePath = useLocalePath()
+const { loggedIn, user, clear } = useUserSession()
+
+// --- Functions -------------------------------------------------------------
+async function signOut() {
+  await clear()
+  await navigateTo(localePath('/'))
+}
 </script>
 
 <template>
@@ -27,7 +35,20 @@ const { t } = useI18n()
         <NuxtLink :to="$localePath('/')" class="font-display text-lg font-semibold">
           {{ t('site.title') }}
         </NuxtLink>
-        <LangSwitcher />
+        <div class="flex items-center gap-3">
+          <LangSwitcher />
+          <template v-if="loggedIn">
+            <span class="text-muted hidden text-sm sm:inline">{{ user?.displayName }}</span>
+            <Button variant="Ghost" size="Sm" @click="signOut">{{ t('auth.signOut') }}</Button>
+          </template>
+          <NuxtLink
+            v-else
+            :to="$localePath('/login')"
+            class="bg-accent text-accent-fg rounded px-3 py-1.5 text-sm font-medium transition hover:opacity-90"
+          >
+            {{ t('auth.signIn') }}
+          </NuxtLink>
+        </div>
       </nav>
     </header>
 

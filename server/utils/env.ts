@@ -35,8 +35,22 @@ export const envSchema = z.object({
   /** Neon Postgres pooled connection string (server-only). */
   databaseUrl: z.string().url('DATABASE_URL must be a valid connection URL'),
 
-  // Server-only secrets — add as needed:
-  // apiSecret: z.string().min(32, 'API_SECRET must be at least 32 chars'),
+  /** nuxt-auth-utils session cookie secret (NUXT_SESSION_PASSWORD). */
+  session: z.object({
+    password: z.string().min(32, 'NUXT_SESSION_PASSWORD must be at least 32 characters'),
+  }),
+
+  /** OAuth provider credentials (Google + GitHub OIDC). */
+  oauth: z.object({
+    google: z.object({
+      clientId: z.string().min(1, 'NUXT_OAUTH_GOOGLE_CLIENT_ID is required'),
+      clientSecret: z.string().min(1, 'NUXT_OAUTH_GOOGLE_CLIENT_SECRET is required'),
+    }),
+    github: z.object({
+      clientId: z.string().min(1, 'NUXT_OAUTH_GITHUB_CLIENT_ID is required'),
+      clientSecret: z.string().min(1, 'NUXT_OAUTH_GITHUB_CLIENT_SECRET is required'),
+    }),
+  }),
 })
 
 // ---------------------------------------------------------------------------
