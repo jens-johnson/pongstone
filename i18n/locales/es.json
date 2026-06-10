@@ -85,6 +85,20 @@
     "recent": "Partidos recientes",
     "noGames": "Aún no hay partidos."
   },
+  "leaderboard": {
+    "title": "Clasificación",
+    "view": "Clasificación",
+    "backToLeague": "Volver a la liga",
+    "rank": "#",
+    "player": "Jugador",
+    "grade": "Grado",
+    "rating": "Puntuación",
+    "record": "G–P",
+    "provisional": "Sin clasificar",
+    "empty": "Aún no hay jugadores clasificados — registra algunos partidos.",
+    "recompute": "Recalcular puntuaciones",
+    "recomputeHint": "Reconstruye todas las puntuaciones reproduciendo cada partido en orden."
+  },
   "join": {
     "title": "Unirse a una liga",
     "invitedTo": "Te han invitado a {league}.",
