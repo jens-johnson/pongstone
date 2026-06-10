@@ -7,7 +7,8 @@
 <script setup lang="ts">
 // --- Imports ---------------------------------------------------------------
 // Dynamic route URLs can't be inferred by Nitro's typed fetch, so type the
-// response explicitly from the handler's DTO.
+// responses explicitly from the handler DTOs.
+import type { GameSummary } from '~~/server/api/leagues/[slug]/games/types'
 import type { LeagueDetail } from '~~/server/api/leagues/types'
 
 // --- Page meta -------------------------------------------------------------
@@ -25,6 +26,10 @@ const slug = computed(() => String(route.params.slug))
 const { data: league, refresh } = await useFetch<LeagueDetail>(() => `/api/leagues/${slug.value}`, {
   key: () => `league-${slug.value}`,
 })
+const { data: gamesList } = await useFetch<GameSummary[]>(
+  () => `/api/leagues/${slug.value}/games`,
+  { key: () => `games-${slug.value}` },
+)
 
 // --- Computed --------------------------------------------------------------
 const isCommissioner = computed(() => league.value?.role === 'commissioner')
@@ -106,6 +111,38 @@ useSeoMeta({ title: () => league.value?.name ?? t('leagues.title') })
           {{ copied ? t('leagues.copied') : t('leagues.copy') }}
         </Button>
       </div>
+    </div>
+
+    <!-- Games -->
+    <div class="space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="font-display text-xl font-semibold">{{ t('games.recent') }}</h2>
+        <NuxtLink
+          :to="localePath(`/leagues/${slug}/games/new`)"
+          class="bg-accent text-accent-fg rounded px-3 py-1.5 text-sm font-medium transition hover:opacity-90"
+        >
+          {{ t('games.registerCta') }}
+        </NuxtLink>
+      </div>
+      <ul v-if="gamesList && gamesList.length" class="space-y-2">
+        <li
+          v-for="g in gamesList"
+          :key="g.id"
+          class="border-muted/20 bg-bg-elevated flex items-center justify-between gap-3 rounded-lg border px-4 py-3"
+        >
+          <span class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span
+              v-for="p in g.participants"
+              :key="p.seat"
+              :class="p.isWinner ? 'font-semibold' : 'text-muted'"
+            >
+              {{ p.displayName }} <span class="tabular-nums">{{ p.finalScore }}</span>
+            </span>
+          </span>
+          <span class="text-muted shrink-0 text-xs">{{ t(`modes.${g.mode}.name`) }}</span>
+        </li>
+      </ul>
+      <p v-else class="text-muted">{{ t('games.noGames') }}</p>
     </div>
 
     <!-- Roster -->
