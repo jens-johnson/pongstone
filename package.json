@@ -83,7 +83,7 @@
     "figlet": "^1.8.0",
     "happy-dom": "^15.11.0",
     "lefthook": "^1.10.0",
-    "lint-staged": "^15.2.0",
+    "lint-staged": "^17.0.7",
     "npm-run-all2": "^7.0.0",
     "prettier": "^3.4.0",
     "prettier-plugin-tailwindcss": "^0.6.0",
