@@ -85,6 +85,20 @@
     "recent": "Recent games",
     "noGames": "No games logged yet."
   },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "view": "Leaderboard",
+    "backToLeague": "Back to league",
+    "rank": "#",
+    "player": "Player",
+    "grade": "Grade",
+    "rating": "Rating",
+    "record": "W–L",
+    "provisional": "Unrated",
+    "empty": "No ranked players yet — log a few games.",
+    "recompute": "Recompute ratings",
+    "recomputeHint": "Rebuilds all ratings by replaying every game in order."
+  },
   "join": {
     "title": "Join a league",
     "invitedTo": "You've been invited to {league}.",

@@ -117,12 +117,17 @@ useSeoMeta({ title: () => league.value?.name ?? t('leagues.title') })
     <div class="space-y-4">
       <div class="flex items-center justify-between gap-3">
         <h2 class="font-display text-xl font-semibold">{{ t('games.recent') }}</h2>
-        <NuxtLink
-          :to="localePath(`/leagues/${slug}/games/new`)"
-          class="bg-accent text-accent-fg rounded px-3 py-1.5 text-sm font-medium transition hover:opacity-90"
-        >
-          {{ t('games.registerCta') }}
-        </NuxtLink>
+        <div class="flex items-center gap-3">
+          <NuxtLink :to="localePath(`/leagues/${slug}/leaderboard`)" class="text-accent text-sm">
+            {{ t('leaderboard.view') }}
+          </NuxtLink>
+          <NuxtLink
+            :to="localePath(`/leagues/${slug}/games/new`)"
+            class="bg-accent text-accent-fg rounded px-3 py-1.5 text-sm font-medium transition hover:opacity-90"
+          >
+            {{ t('games.registerCta') }}
+          </NuxtLink>
+        </div>
       </div>
       <ul v-if="gamesList && gamesList.length" class="space-y-2">
         <li

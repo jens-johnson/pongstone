@@ -1,0 +1,1 @@
+ALTER TABLE "ratings" ADD COLUMN "wins" integer DEFAULT 0 NOT NULL;

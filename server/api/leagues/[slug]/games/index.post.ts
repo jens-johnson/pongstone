@@ -12,6 +12,7 @@ import { and, eq, inArray, isNull } from 'drizzle-orm'
 
 import { gameParticipants, games, players } from '../../../../database/schema'
 import { useDb } from '../../../../utils/db'
+import { updateRatingsForGame } from '../../../../utils/rating/utils'
 import { LeaguesError, LeaguesErrorCode } from '../../error'
 import { loadLeagueBySlug, requireMembership } from '../../utils'
 import { createGameSchema } from './types'
@@ -86,6 +87,20 @@ export default defineEventHandler(async (event): Promise<GameSummary> => {
         }),
       ),
     ])
+
+    // Update Glicko-2 ratings — best-effort; the game is already logged.
+    try {
+      await updateRatingsForGame({
+        leagueId: league.id,
+        mode,
+        participants: participants.map((p, i) => ({
+          playerId: p.playerId,
+          placement: standings[i]!.placement,
+        })),
+      })
+    } catch (ratingErr) {
+      console.error('[games] rating update failed (game still logged):', ratingErr)
+    }
 
     return {
       id: gameId,

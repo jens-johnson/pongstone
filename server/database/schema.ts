@@ -377,6 +377,8 @@ export const ratings = pgTable(
     /** Glicko-2 volatility (σ). */
     volatility: doublePrecision('volatility').notNull().default(0.06),
     gamesPlayed: integer('games_played').notNull().default(0),
+    /** Count of games this player/team won (for leaderboard win rate). */
+    wins: integer('wins').notNull().default(0),
     peakRating: doublePrecision('peak_rating'),
     /** Denormalized headline rank, recomputed on each rating update. */
     grade: clarityGrade('grade'),
