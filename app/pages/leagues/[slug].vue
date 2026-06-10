@@ -1,13 +1,14 @@
 <!-- ===========================================================================
-   leagues/[slug].vue — a league dashboard: roster + members
+   leagues/[slug].vue — a league dashboard: invite, roster, members
 
-   Commissioners get an "add player" form. Roster entries show claimed vs
-   unclaimed. Claiming + game registration land in later slices.
+   Commissioners get an invite link + an "add player" form. Members can claim
+   an unclaimed roster entry ("This is me"). Game registration lands next.
 ========================================================================== -->
 <script setup lang="ts">
 // --- Imports ---------------------------------------------------------------
 // Dynamic route URLs can't be inferred by Nitro's typed fetch, so type the
-// response explicitly from the handler's DTO.
+// responses explicitly from the handler DTOs.
+import type { GameSummary } from '~~/server/api/leagues/[slug]/games/types'
 import type { LeagueDetail } from '~~/server/api/leagues/types'
 
 // --- Page meta -------------------------------------------------------------
@@ -17,21 +18,35 @@ definePageMeta({ middleware: 'auth' })
 const { t } = useI18n()
 const localePath = useLocalePath()
 const route = useRoute()
-
-// --- Computed --------------------------------------------------------------
-const slug = computed(() => String(route.params.slug))
+const { user } = useUserSession()
+const origin = useRequestURL().origin
 
 // --- Data fetching ---------------------------------------------------------
+const slug = computed(() => String(route.params.slug))
 const { data: league, refresh } = await useFetch<LeagueDetail>(() => `/api/leagues/${slug.value}`, {
   key: () => `league-${slug.value}`,
 })
+const { data: gamesList } = await useFetch<GameSummary[]>(
+  () => `/api/leagues/${slug.value}/games`,
+  { key: () => `games-${slug.value}` },
+)
 
+// --- Computed --------------------------------------------------------------
 const isCommissioner = computed(() => league.value?.role === 'commissioner')
+const inviteUrl = computed(() =>
+  league.value?.inviteToken ? `${origin}/join/${league.value.inviteToken}` : null,
+)
+// Has the current user already claimed a roster entry here?
+const hasClaimed = computed(() =>
+  Boolean(league.value?.roster.some((p) => p.userId === user.value?.id)),
+)
 
 // --- State -----------------------------------------------------------------
 const playerName = ref('')
 const adding = ref(false)
 const addError = ref<string | null>(null)
+const claiming = ref<string | null>(null)
+const copied = ref(false)
 
 // --- Functions -------------------------------------------------------------
 async function addPlayer() {
@@ -52,6 +67,24 @@ async function addPlayer() {
   }
 }
 
+async function claim(playerId: string) {
+  if (claiming.value) return
+  claiming.value = playerId
+  try {
+    await $fetch(`/api/leagues/${slug.value}/players/${playerId}`, { method: 'PATCH' })
+    await refresh()
+  } finally {
+    claiming.value = null
+  }
+}
+
+async function copyInvite() {
+  if (!inviteUrl.value) return
+  await navigator.clipboard.writeText(inviteUrl.value)
+  copied.value = true
+  setTimeout(() => (copied.value = false), 2000)
+}
+
 // --- SEO -------------------------------------------------------------------
 useSeoMeta({ title: () => league.value?.name ?? t('leagues.title') })
 </script>
@@ -62,6 +95,60 @@ useSeoMeta({ title: () => league.value?.name ?? t('leagues.title') })
       <h1 class="font-display text-3xl font-bold tracking-tight">{{ league.name }}</h1>
       <p v-if="league.description" class="text-muted">{{ league.description }}</p>
     </header>
+
+    <!-- Invite link — commissioners only -->
+    <div v-if="isCommissioner && inviteUrl" class="space-y-2">
+      <h2 class="font-display text-xl font-semibold">{{ t('leagues.invite') }}</h2>
+      <p class="text-muted text-sm">{{ t('leagues.inviteHint') }}</p>
+      <div class="flex gap-3">
+        <input
+          :value="inviteUrl"
+          readonly
+          :aria-label="t('leagues.inviteLinkLabel')"
+          class="bg-bg-elevated border-muted/30 flex-1 rounded-lg border px-4 py-2 font-mono text-sm"
+        />
+        <Button variant="Outlined" size="Sm" @click="copyInvite">
+          {{ copied ? t('leagues.copied') : t('leagues.copy') }}
+        </Button>
+      </div>
+    </div>
+
+    <!-- Games -->
+    <div class="space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="font-display text-xl font-semibold">{{ t('games.recent') }}</h2>
+        <div class="flex items-center gap-3">
+          <NuxtLink :to="localePath(`/leagues/${slug}/leaderboard`)" class="text-accent text-sm">
+            {{ t('leaderboard.view') }}
+          </NuxtLink>
+          <NuxtLink
+            :to="localePath(`/leagues/${slug}/games/new`)"
+            class="bg-accent text-accent-fg rounded px-3 py-1.5 text-sm font-medium transition hover:opacity-90"
+          >
+            {{ t('games.registerCta') }}
+          </NuxtLink>
+        </div>
+      </div>
+      <ul v-if="gamesList && gamesList.length" class="space-y-2">
+        <li
+          v-for="g in gamesList"
+          :key="g.id"
+          class="border-muted/20 bg-bg-elevated flex items-center justify-between gap-3 rounded-lg border px-4 py-3"
+        >
+          <span class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span
+              v-for="p in g.participants"
+              :key="p.seat"
+              :class="p.isWinner ? 'font-semibold' : 'text-muted'"
+            >
+              {{ p.displayName }} <span class="tabular-nums">{{ p.finalScore }}</span>
+            </span>
+          </span>
+          <span class="text-muted shrink-0 text-xs">{{ t(`modes.${g.mode}.name`) }}</span>
+        </li>
+      </ul>
+      <p v-else class="text-muted">{{ t('games.noGames') }}</p>
+    </div>
 
     <!-- Roster -->
     <div class="space-y-4">
@@ -76,6 +163,15 @@ useSeoMeta({ title: () => league.value?.name ?? t('leagues.title') })
           <span v-if="p.claimed" class="text-success text-xs font-medium">
             {{ t('leagues.claimed') }}
           </span>
+          <Button
+            v-else-if="!hasClaimed"
+            variant="Text"
+            size="Sm"
+            :loading="claiming === p.id"
+            @click="claim(p.id)"
+          >
+            {{ t('leagues.claim') }}
+          </Button>
           <span v-else class="text-muted text-xs">{{ t('leagues.unclaimed') }}</span>
         </li>
       </ul>

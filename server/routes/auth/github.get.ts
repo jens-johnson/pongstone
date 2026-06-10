@@ -33,8 +33,10 @@ export default defineOAuthGitHubEventHandler({
       avatarUrl: gh.avatar_url ?? null,
     }
 
-    await setUserSession(event, { user: await upsertUserFromOAuth(profile) })
-    return sendRedirect(event, '/')
+    const sessionUser = await upsertUserFromOAuth(profile)
+    await setUserSession(event, { user: sessionUser })
+    // New users (no username yet) land on onboarding first.
+    return sendRedirect(event, sessionUser.username ? '/' : '/onboarding')
   },
 
   onError(event, error) {

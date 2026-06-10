@@ -21,6 +21,15 @@
       "email": "We couldn't get an email from that account. Try another provider."
     }
   },
+  "onboarding": {
+    "title": "Pick a username",
+    "subtitle": "This is how you'll show up across your leagues.",
+    "usernameLabel": "Username",
+    "usernamePlaceholder": "username",
+    "save": "Save",
+    "skip": "Skip for now",
+    "error": "Couldn't save that username — it may be taken or invalid."
+  },
   "landing": {
     "title": "Pongstone — gemology-themed ping-pong leagues",
     "tagline": "Every point is a gem. Run leagues, track scores, climb the clarity ranks.",
@@ -36,11 +45,17 @@
     "roster": "Roster",
     "claimed": "Claimed",
     "unclaimed": "Unclaimed",
+    "claim": "This is me",
     "playerNameLabel": "Player name",
     "playerNamePlaceholder": "Add a player",
     "addPlayer": "Add",
     "addPlayerError": "Couldn't add the player. Please try again.",
     "members": "Members",
+    "invite": "Invite link",
+    "inviteHint": "Share this link so others can join the league.",
+    "inviteLinkLabel": "League invite link",
+    "copy": "Copy",
+    "copied": "Copied!",
     "notFound": "League not found, or you're not a member.",
     "backToLeagues": "Back to your leagues",
     "role": {
@@ -48,20 +63,51 @@
       "member": "Member"
     }
   },
-  "home": {
-    "storeDemo": {
-      "heading": "Pinia store demo",
-      "description": "The counter below uses the bundled useCounterStore. Replace with real state.",
-      "countLabel": "Current count is {count}",
-      "increment": "Increment counter",
-      "decrement": "Decrement counter"
-    },
-    "themePreview": {
-      "heading": "Design tokens",
-      "description": "These are the CSS variables defined in assets/css/main.css. They drive every color in the template.",
-      "displaySample": "The quick brown fox — display font",
-      "sansSample": "The quick brown fox jumps over the lazy dog — sans body text",
-      "monoSample": "const fox = jumps_over(lazy_dog); // mono code"
-    }
+  "modes": {
+    "opal": { "name": "Opal", "play": "Singles · 1v1" },
+    "sapphire": { "name": "Sapphire", "play": "Doubles · 2v2" },
+    "peridot": { "name": "Peridot", "play": "Cut-throat · 1v1v1" }
+  },
+  "games": {
+    "registerTitle": "Register a game",
+    "registerCta": "Register a game",
+    "mode": "Mode",
+    "players": "Players",
+    "selectPlayer": "Select a player",
+    "playerSeat": "Player {seat}",
+    "scoreSeat": "Score for player {seat}",
+    "score": "Score",
+    "target": "Playing to",
+    "register": "Save game",
+    "cancel": "Cancel",
+    "error": "Couldn't save the game. Please try again.",
+    "duplicateError": "Looks like this game was just logged. Check recent games below.",
+    "recent": "Recent games",
+    "noGames": "No games logged yet."
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "view": "Leaderboard",
+    "backToLeague": "Back to league",
+    "rank": "#",
+    "player": "Player",
+    "grade": "Grade",
+    "rating": "Rating",
+    "record": "W–L",
+    "provisional": "Unrated",
+    "empty": "No ranked players yet — log a few games.",
+    "recompute": "Recompute ratings",
+    "recomputeHint": "Rebuilds all ratings by replaying every game in order."
+  },
+  "join": {
+    "title": "Join a league",
+    "invitedTo": "You've been invited to {league}.",
+    "join": "Join league",
+    "goToLeague": "Go to league",
+    "signInToJoin": "Sign in to join",
+    "error": "Couldn't join. Please try again.",
+    "notFoundTitle": "Invite not found",
+    "notFound": "This invite link is invalid or has expired.",
+    "home": "Back home"
   }
 }

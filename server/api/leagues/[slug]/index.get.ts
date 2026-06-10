@@ -38,6 +38,8 @@ export default defineEventHandler(async (event): Promise<LeagueDetail> => {
       description: league.description,
       role: mine.role,
       createdAt: league.createdAt.toISOString(),
+      // Only commissioners get the invite token (it's the join secret).
+      inviteToken: mine.role === 'commissioner' ? league.inviteToken : null,
       members: league.memberships.map((m) => ({
         userId: m.user.id,
         displayName: m.user.displayName,
