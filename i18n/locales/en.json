@@ -21,15 +21,34 @@
       "email": "We couldn't get an email from that account. Try another provider."
     }
   },
+  "landing": {
+    "title": "Pongstone — gemology-themed ping-pong leagues",
+    "tagline": "Every point is a gem. Run leagues, track scores, climb the clarity ranks.",
+    "cta": "Get started"
+  },
+  "leagues": {
+    "title": "Your leagues",
+    "nameLabel": "League name",
+    "namePlaceholder": "e.g. GIA Carlsbad",
+    "create": "Create league",
+    "createError": "Couldn't create the league. Please try again.",
+    "empty": "No leagues yet — create your first one above.",
+    "roster": "Roster",
+    "claimed": "Claimed",
+    "unclaimed": "Unclaimed",
+    "playerNameLabel": "Player name",
+    "playerNamePlaceholder": "Add a player",
+    "addPlayer": "Add",
+    "addPlayerError": "Couldn't add the player. Please try again.",
+    "members": "Members",
+    "notFound": "League not found, or you're not a member.",
+    "backToLeagues": "Back to your leagues",
+    "role": {
+      "commissioner": "Commissioner",
+      "member": "Member"
+    }
+  },
   "home": {
-    "title": "Welcome",
-    "description": "A Nuxt 4 SSR starter with batteries included.",
-    "heading": "Hello, world.",
-    "subheading": "This template ships with Tailwind v4, Pinia, i18n, analytics, full test coverage, and Claude-aware tooling. Replace this page with your own.",
-    "apiDemo": {
-      "heading": "Server route demo",
-      "description": "The text below was fetched from /api/hello via useFetch during SSR. Replace with real server logic."
-    },
     "storeDemo": {
       "heading": "Pinia store demo",
       "description": "The counter below uses the bundled useCounterStore. Replace with real state.",

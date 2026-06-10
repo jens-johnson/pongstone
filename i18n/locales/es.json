@@ -21,15 +21,34 @@
       "email": "No pudimos obtener un correo de esa cuenta. Prueba con otro proveedor."
     }
   },
+  "landing": {
+    "title": "Pongstone — ligas de ping-pong con temática de gemología",
+    "tagline": "Cada punto es una gema. Organiza ligas, registra marcadores y sube en los rangos de claridad.",
+    "cta": "Comenzar"
+  },
+  "leagues": {
+    "title": "Tus ligas",
+    "nameLabel": "Nombre de la liga",
+    "namePlaceholder": "p. ej. GIA Carlsbad",
+    "create": "Crear liga",
+    "createError": "No se pudo crear la liga. Inténtalo de nuevo.",
+    "empty": "Aún no hay ligas — crea la primera arriba.",
+    "roster": "Plantel",
+    "claimed": "Reclamado",
+    "unclaimed": "Sin reclamar",
+    "playerNameLabel": "Nombre del jugador",
+    "playerNamePlaceholder": "Añadir un jugador",
+    "addPlayer": "Añadir",
+    "addPlayerError": "No se pudo añadir el jugador. Inténtalo de nuevo.",
+    "members": "Miembros",
+    "notFound": "Liga no encontrada, o no eres miembro.",
+    "backToLeagues": "Volver a tus ligas",
+    "role": {
+      "commissioner": "Comisionado",
+      "member": "Miembro"
+    }
+  },
   "home": {
-    "title": "Bienvenido",
-    "description": "Una plantilla Nuxt 4 SSR con baterías incluidas.",
-    "heading": "Hola, mundo.",
-    "subheading": "Esta plantilla incluye Tailwind v4, Pinia, i18n, analítica, cobertura completa de pruebas y herramientas compatibles con Claude. Reemplaza esta página con la tuya.",
-    "apiDemo": {
-      "heading": "Demo de ruta de servidor",
-      "description": "El texto siguiente se obtuvo de /api/hello mediante useFetch durante SSR. Reemplaza con lógica real de servidor."
-    },
     "storeDemo": {
       "heading": "Demo de store Pinia",
       "description": "El contador siguiente usa useCounterStore incluido. Reemplaza con estado real.",

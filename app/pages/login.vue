@@ -31,7 +31,9 @@ useHead({ title: () => t('login.title') })
 <template>
   <div class="mx-auto flex max-w-sm flex-col items-center gap-8 py-8 text-center">
     <div class="flex flex-col items-center gap-3">
-      <img src="/logo-amethyst.svg" alt="" class="h-20 w-auto" />
+      <!-- Dynamic :src so Vite/Vitest don't try to resolve the public asset
+           at build/test time; it serves from public/ at runtime. -->
+      <img :src="'/logo-amethyst.svg'" alt="" class="h-20 w-auto" />
       <h1 class="font-display text-3xl font-bold">{{ t('login.title') }}</h1>
       <p class="text-muted">{{ t('login.subtitle') }}</p>
     </div>

@@ -1,61 +1,44 @@
 <!-- ===========================================================================
-   index.vue — demo home page
+   index.vue — public landing page
 
-   Exercises i18n (useI18n + t), server routes (useFetch on /api/hello), Pinia
-   (useCounterStore via CounterCard), and the design tokens (via ThemePreview).
-   Replace with the real home page; this is canonical example code.
+   Signed-out: a hero with the brand mark + sign-in CTA. Signed-in users are
+   sent straight to their leagues (the authed home).
 ========================================================================== -->
 <script setup lang="ts">
 // --- Composables -----------------------------------------------------------
 const { t } = useI18n()
+const localePath = useLocalePath()
+const { loggedIn } = useUserSession()
 
-// --- Data fetching ---------------------------------------------------------
-// Fetched during SSR; the result hydrates without a second client call thanks
-// to the explicit `key` (otherwise SSR/CSR can de-sync on identical fetches).
-const { data: greeting } = await useFetch('/api/hello', { key: 'hello' })
+// --- Lifecycle -------------------------------------------------------------
+// Members don't need the marketing page — bounce them to their leagues.
+watchEffect(() => {
+  if (loggedIn.value) navigateTo(localePath('/leagues'))
+})
 
 // --- SEO -------------------------------------------------------------------
 useSeoMeta({
-  title: () => t('home.title'),
-  description: () => t('home.description'),
+  title: () => t('landing.title'),
+  description: () => t('landing.tagline'),
 })
 </script>
 
 <template>
-  <section class="space-y-12">
-    <header class="space-y-3">
-      <h1 class="font-display text-4xl font-bold tracking-tight">
-        {{ t('home.heading') }}
-      </h1>
-      <p class="text-muted text-lg">
-        {{ t('home.subheading') }}
-      </p>
-    </header>
+  <section class="mx-auto flex max-w-2xl flex-col items-center gap-10 py-12 text-center">
+    <!-- Dynamic :src so Vite/Vitest don't try to resolve the public asset at
+         build/test time; it serves from public/ at runtime. -->
+    <img :src="'/logo-amethyst.svg'" alt="" class="h-28 w-auto" />
 
-    <!-- Demo: server route via useFetch -->
-    <article
-      class="border-muted/20 bg-bg-elevated rounded-lg border p-6 shadow-sm"
-      aria-labelledby="api-demo-heading"
+    <div class="space-y-4">
+      <h1 class="font-display text-5xl font-extrabold tracking-tight">{{ t('site.title') }}</h1>
+      <p class="text-muted text-xl text-balance">{{ t('landing.tagline') }}</p>
+    </div>
+
+    <NuxtLink
+      :to="localePath('/login')"
+      class="bg-accent text-accent-fg focus-visible:outline-accent font-display rounded-xl px-6 py-3 text-lg font-bold transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
     >
-      <h2 id="api-demo-heading" class="text-xl font-semibold">
-        {{ t('home.apiDemo.heading') }}
-      </h2>
-      <p class="text-muted mt-2">
-        {{ t('home.apiDemo.description') }}
-      </p>
-      <output
-        class="bg-muted/10 mt-4 block rounded p-3 font-mono text-sm"
-        aria-live="polite"
-        :aria-label="t('home.apiDemo.heading')"
-      >
-        {{ greeting?.message ?? '…' }}
-      </output>
-    </article>
-
-    <!-- Demo: Pinia store (extracted to a module — see app/components/CounterCard/) -->
-    <CounterCard />
-
-    <!-- Demo: design tokens -->
-    <ThemePreview />
+      {{ t('landing.cta') }}
+    </NuxtLink>
   </section>
 </template>
