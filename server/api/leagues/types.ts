@@ -62,6 +62,16 @@ export interface PlayerDto {
 
 /** Full league view returned by GET /api/leagues/:slug. */
 export interface LeagueDetail extends LeagueSummary {
+  /** Invite token — only populated for commissioners; null otherwise. */
+  inviteToken: string | null
   members: LeagueMemberDto[]
   roster: PlayerDto[]
+}
+
+/** Public preview of an invite, shown on the join page before accepting. */
+export interface InvitePreview {
+  leagueName: string
+  leagueSlug: string
+  /** True if the (authenticated) caller already belongs to the league. */
+  alreadyMember: boolean
 }

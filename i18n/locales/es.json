@@ -36,11 +36,17 @@
     "roster": "Plantel",
     "claimed": "Reclamado",
     "unclaimed": "Sin reclamar",
+    "claim": "Soy yo",
     "playerNameLabel": "Nombre del jugador",
     "playerNamePlaceholder": "Añadir un jugador",
     "addPlayer": "Añadir",
     "addPlayerError": "No se pudo añadir el jugador. Inténtalo de nuevo.",
     "members": "Miembros",
+    "invite": "Enlace de invitación",
+    "inviteHint": "Comparte este enlace para que otros se unan a la liga.",
+    "inviteLinkLabel": "Enlace de invitación de la liga",
+    "copy": "Copiar",
+    "copied": "¡Copiado!",
     "notFound": "Liga no encontrada, o no eres miembro.",
     "backToLeagues": "Volver a tus ligas",
     "role": {
@@ -48,20 +54,15 @@
       "member": "Miembro"
     }
   },
-  "home": {
-    "storeDemo": {
-      "heading": "Demo de store Pinia",
-      "description": "El contador siguiente usa useCounterStore incluido. Reemplaza con estado real.",
-      "countLabel": "El conteo actual es {count}",
-      "increment": "Incrementar contador",
-      "decrement": "Disminuir contador"
-    },
-    "themePreview": {
-      "heading": "Tokens de diseño",
-      "description": "Estas son las variables CSS definidas en assets/css/main.css. Controlan todos los colores de la plantilla.",
-      "displaySample": "El rápido zorro marrón — fuente display",
-      "sansSample": "El rápido zorro marrón salta sobre el perro perezoso — texto sans",
-      "monoSample": "const zorro = salta_sobre(perro_perezoso); // mono code"
-    }
+  "join": {
+    "title": "Unirse a una liga",
+    "invitedTo": "Te han invitado a {league}.",
+    "join": "Unirse a la liga",
+    "goToLeague": "Ir a la liga",
+    "signInToJoin": "Inicia sesión para unirte",
+    "error": "No se pudo unir. Inténtalo de nuevo.",
+    "notFoundTitle": "Invitación no encontrada",
+    "notFound": "Este enlace de invitación no es válido o ha expirado.",
+    "home": "Volver al inicio"
   }
 }

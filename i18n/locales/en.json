@@ -36,11 +36,17 @@
     "roster": "Roster",
     "claimed": "Claimed",
     "unclaimed": "Unclaimed",
+    "claim": "This is me",
     "playerNameLabel": "Player name",
     "playerNamePlaceholder": "Add a player",
     "addPlayer": "Add",
     "addPlayerError": "Couldn't add the player. Please try again.",
     "members": "Members",
+    "invite": "Invite link",
+    "inviteHint": "Share this link so others can join the league.",
+    "inviteLinkLabel": "League invite link",
+    "copy": "Copy",
+    "copied": "Copied!",
     "notFound": "League not found, or you're not a member.",
     "backToLeagues": "Back to your leagues",
     "role": {
@@ -48,20 +54,15 @@
       "member": "Member"
     }
   },
-  "home": {
-    "storeDemo": {
-      "heading": "Pinia store demo",
-      "description": "The counter below uses the bundled useCounterStore. Replace with real state.",
-      "countLabel": "Current count is {count}",
-      "increment": "Increment counter",
-      "decrement": "Decrement counter"
-    },
-    "themePreview": {
-      "heading": "Design tokens",
-      "description": "These are the CSS variables defined in assets/css/main.css. They drive every color in the template.",
-      "displaySample": "The quick brown fox — display font",
-      "sansSample": "The quick brown fox jumps over the lazy dog — sans body text",
-      "monoSample": "const fox = jumps_over(lazy_dog); // mono code"
-    }
+  "join": {
+    "title": "Join a league",
+    "invitedTo": "You've been invited to {league}.",
+    "join": "Join league",
+    "goToLeague": "Go to league",
+    "signInToJoin": "Sign in to join",
+    "error": "Couldn't join. Please try again.",
+    "notFoundTitle": "Invite not found",
+    "notFound": "This invite link is invalid or has expired.",
+    "home": "Back home"
   }
 }

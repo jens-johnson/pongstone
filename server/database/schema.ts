@@ -124,6 +124,14 @@ export const leagues = pgTable('leagues', {
   name: text('name').notNull(),
   /** URL-safe identifier for routes (e.g. /l/gia-carlsbad). Unique. */
   slug: text('slug').notNull().unique(),
+  /**
+   * Shareable invite token — members join via /join/<token>. DB-generated so
+   * existing rows backfill on migration; rotate by updating this column.
+   */
+  inviteToken: text('invite_token')
+    .notNull()
+    .unique()
+    .default(sql`gen_random_uuid()::text`),
   description: text('description'),
   createdBy: uuid('created_by')
     .notNull()
