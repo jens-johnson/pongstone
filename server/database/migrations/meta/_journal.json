@@ -15,6 +15,13 @@
       "when": 1781045899382,
       "tag": "0001_games_dedupe_exclusion",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1781071739034,
+      "tag": "0002_open_revanche",
+      "breakpoints": true
     }
   ]
 }
