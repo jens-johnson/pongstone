@@ -73,13 +73,13 @@ app/
 ├── layouts/
 │   └── default/index.vue
 ├── pages/                           File-based routing
-├── public/                          Static assets served at /
 ├── store/                           Pinia stores
 │   └── counter/
 │       ├── store.ts                 ← the `defineStore` call
 │       ├── store.spec.ts
 │       └── index.ts                 barrel
 └── types/                           Cross-cutting type modules (flat)
+public/                              Static assets served at / (repo ROOT, not app/)
 server/api/                          Nitro server routes (feature dirs)
 i18n/locales/{en,es}.json            Translation files
 tests/e2e/                           Playwright E2E only (unit tests co-located)
@@ -879,6 +879,9 @@ Workflows:
   - `pages/` is now `app/pages/`
   - `components/` is now `app/components/`
   - `assets/` is now `app/assets/`
+  - **but `public/` stays at the repo ROOT** (`<rootDir>/public`), NOT
+    `app/public/`. Nuxt 4 doesn't move static assets under the srcDir; files
+    in `app/public/` are silently not served. Reference them as `/file.svg`.
 - **Don't add a `tailwind.config.js`.** Tailwind v4 is CSS-first; all config
   lives in `app/assets/css/main.css` under `@theme`.
 - **Don't write `import { ref } from 'vue'`** in `.vue` files — auto-imported.
