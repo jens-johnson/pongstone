@@ -1,0 +1,46 @@
+# TEMP — regenerate the committed Linux E2E snapshot baselines.
+#
+# Runs on ubuntu-latest so the rendering matches the E2E job's runner (the CI
+# E2E job is ubuntu-latest, not the Playwright Docker image). Trigger from the
+# Actions tab or `gh workflow run e2e-baselines.yml --ref <branch>`, download the
+# `linux-snapshots` artifact, commit the PNGs, then delete this workflow.
+
+name: E2E Baselines
+
+on:
+  workflow_dispatch:
+
+jobs:
+  update:
+    name: Regenerate Linux snapshots
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - name: Regenerate snapshots (all projects)
+        # PW_UPDATE=1 forces a full baseline refresh; the dummy env satisfies
+        # validate-env so the preview server boots (landing page never hits DB).
+        run: pnpm exec playwright test
+        env:
+          CI: 'true'
+          PW_UPDATE: '1'
+          NUXT_DATABASE_URL: 'postgres://ci:ci@localhost:5432/ci'
+          NUXT_SESSION_PASSWORD: 'ci-e2e-not-a-secret-session-password-0123456789'
+          NUXT_OAUTH_GOOGLE_CLIENT_ID: 'ci'
+          NUXT_OAUTH_GOOGLE_CLIENT_SECRET: 'ci'
+          NUXT_OAUTH_GITHUB_CLIENT_ID: 'ci'
+          NUXT_OAUTH_GITHUB_CLIENT_SECRET: 'ci'
+      - name: Upload generated baselines
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-snapshots
+          path: tests/e2e/**/*-linux.png
+          if-no-files-found: error
+          retention-days: 1
