@@ -62,7 +62,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:unit:coverage
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage
@@ -114,7 +114,7 @@ jobs:
           NUXT_OAUTH_GOOGLE_CLIENT_SECRET: 'ci'
           NUXT_OAUTH_GITHUB_CLIENT_ID: 'ci'
           NUXT_OAUTH_GITHUB_CLIENT_SECRET: 'ci'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report-${{ matrix.project }}
