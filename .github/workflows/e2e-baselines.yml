@@ -9,6 +9,10 @@ name: E2E Baselines
 
 on:
   workflow_dispatch:
+  # workflow_dispatch only works from the default branch, so also self-trigger
+  # on push to this temp branch (regular CI only runs on main/PRs, not here).
+  push:
+    branches: [ci/fix-e2e-gate]
 
 jobs:
   update:
