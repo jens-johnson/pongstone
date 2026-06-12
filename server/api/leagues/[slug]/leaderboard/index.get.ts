@@ -1,16 +1,18 @@
 /* ===========================================================================
  * index.get.ts — GET /api/leagues/:slug/leaderboard
  *
- * Per-mode standings (member-gated): players ranked by Glicko-2 rating, with
- * their clarity grade + record.
+ * Per-mode standings (member-gated): entities ranked by Glicko-2 rating, with
+ * their clarity grade + record. Opal/Peridot rank players; Sapphire ranks
+ * teams (rendered as their "A & B" pairing).
  * ========================================================================= */
 
-import { eq } from 'drizzle-orm'
+import { and, eq, isNotNull } from 'drizzle-orm'
 
 import { players, ratings } from '../../../../database/schema'
 import { useDb } from '../../../../utils/db'
 import { LeaguesError, LeaguesErrorCode } from '../../error'
 import { loadLeagueBySlug, requireMembership } from '../../utils'
+import { teamDisplayName } from '../games/utils'
 import type { Leaderboard, LeaderboardRow } from './types'
 
 export default defineEventHandler(async (event): Promise<Leaderboard> => {
@@ -23,7 +25,9 @@ export default defineEventHandler(async (event): Promise<Leaderboard> => {
     await requireMembership(league.id, user.id)
 
     const db = useDb()
-    const rows = await db
+
+    // Player-keyed ratings (Opal/Peridot). innerJoin → individual rows only.
+    const playerRows = await db
       .select({
         mode: ratings.mode,
         playerId: ratings.playerId,
@@ -34,25 +38,44 @@ export default defineEventHandler(async (event): Promise<Leaderboard> => {
         displayName: players.displayName,
       })
       .from(ratings)
-      // innerJoin on playerId → only individual-player ratings (no team rows).
       .innerJoin(players, eq(ratings.playerId, players.id))
       .where(eq(ratings.leagueId, league.id))
 
-    const build = (mode: 'opal' | 'peridot'): LeaderboardRow[] =>
-      rows
-        .filter((r) => r.mode === mode)
-        .sort((a, b) => b.rating - a.rating)
-        .map((r, i) => ({
-          rank: i + 1,
-          playerId: r.playerId!,
-          displayName: r.displayName,
-          rating: Math.round(r.rating),
-          grade: r.grade,
-          gamesPlayed: r.gamesPlayed,
-          wins: r.wins,
-        }))
+    // Team-keyed ratings (Sapphire) — load members for the pairing name.
+    const teamRows = await db.query.ratings.findMany({
+      where: (r) => and(eq(r.leagueId, league.id), isNotNull(r.teamId)),
+      with: { team: { with: { members: { with: { player: true } } } } },
+    })
 
-    return { opal: build('opal'), peridot: build('peridot') }
+    // Standard competition ranking by rating, descending.
+    const rankBy = <T extends { rating: number }>(items: T[]): (T & { rank: number })[] =>
+      [...items].sort((a, b) => b.rating - a.rating).map((r, i) => ({ ...r, rank: i + 1 }))
+
+    const players_ = (mode: 'opal' | 'peridot'): LeaderboardRow[] =>
+      rankBy(playerRows.filter((r) => r.mode === mode)).map((r) => ({
+        rank: r.rank,
+        id: r.playerId!,
+        displayName: r.displayName,
+        rating: Math.round(r.rating),
+        grade: r.grade,
+        gamesPlayed: r.gamesPlayed,
+        wins: r.wins,
+      }))
+
+    const sapphire: LeaderboardRow[] = rankBy(teamRows.filter((r) => r.mode === 'sapphire')).map(
+      (r) => ({
+        rank: r.rank,
+        id: r.teamId!,
+        displayName:
+          r.team?.name ?? teamDisplayName((r.team?.members ?? []).map((m) => m.player.displayName)),
+        rating: Math.round(r.rating),
+        grade: r.grade,
+        gamesPlayed: r.gamesPlayed,
+        wins: r.wins,
+      }),
+    )
+
+    return { opal: players_('opal'), sapphire, peridot: players_('peridot') }
   } catch (err) {
     if (err instanceof LeaguesError) {
       throw createError({
