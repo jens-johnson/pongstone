@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { buildDedupeKey, computeStandings } from './utils'
+import { buildDedupeKey, computeStandings, teamDisplayName } from './utils'
 
 describe('computeStandings', () => {
   it('ranks a 1v1 by score', () => {
@@ -38,5 +38,20 @@ describe('buildDedupeKey', () => {
 
   it('differs by mode', () => {
     expect(buildDedupeKey('opal', ['a', 'b'])).not.toBe(buildDedupeKey('peridot', ['a', 'b']))
+  })
+
+  it('keys Sapphire by its (order-independent) team ids', () => {
+    expect(buildDedupeKey('sapphire', ['t2', 't1'])).toBe(buildDedupeKey('sapphire', ['t1', 't2']))
+  })
+})
+
+describe('teamDisplayName', () => {
+  it('joins two member names with an ampersand', () => {
+    expect(teamDisplayName(['Alice', 'Bob'])).toBe('Alice & Bob')
+  })
+
+  it('drops empty names and falls back to an em dash', () => {
+    expect(teamDisplayName(['Alice', ''])).toBe('Alice')
+    expect(teamDisplayName(['', ''])).toBe('—')
   })
 })

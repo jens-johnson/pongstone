@@ -27,15 +27,28 @@ export function computeStandings(scores: number[]): { placement: number; isWinne
 }
 
 // ---------------------------------------------------------------------------
+// Display
+// ---------------------------------------------------------------------------
+
+/**
+ * A team's display name from its members' names — e.g. "Alice & Bob". Empty
+ * names are dropped; falls back to an em dash if nothing's left.
+ */
+export function teamDisplayName(names: string[]): string {
+  return names.filter(Boolean).join(' & ') || '—'
+}
+
+// ---------------------------------------------------------------------------
 // Dedup
 // ---------------------------------------------------------------------------
 
 /**
- * Normalized dedup key: mode + the sorted player ids. Order-independent so
- * "Alice vs Bob" and "Bob vs Alice" collide within the 5-minute window.
+ * Normalized dedup key: mode + the sorted entity ids (players for Opal/Peridot,
+ * teams for Sapphire). Order-independent so "Alice vs Bob" and "Bob vs Alice"
+ * collide within the 5-minute window.
  */
-export function buildDedupeKey(mode: string, playerIds: string[]): string {
-  return `${mode}:${[...playerIds].sort().join(',')}`
+export function buildDedupeKey(mode: string, ids: string[]): string {
+  return `${mode}:${[...ids].sort().join(',')}`
 }
 
 /**

@@ -26,7 +26,7 @@ const slug = computed(() => String(route.params.slug))
 const { data: league, refresh } = await useFetch<LeagueDetail>(() => `/api/leagues/${slug.value}`, {
   key: () => `league-${slug.value}`,
 })
-const { data: gamesList } = await useFetch<GameSummary[]>(
+const { data: gamesList, refresh: refreshGames } = await useFetch<GameSummary[]>(
   () => `/api/leagues/${slug.value}/games`,
   { key: () => `games-${slug.value}` },
 )
@@ -47,6 +47,10 @@ const adding = ref(false)
 const addError = ref<string | null>(null)
 const claiming = ref<string | null>(null)
 const copied = ref(false)
+// Game management: which game is awaiting delete confirmation / mid-delete.
+const pendingDelete = ref<string | null>(null)
+const deleting = ref<string | null>(null)
+const deleteError = ref<string | null>(null)
 
 // --- Functions -------------------------------------------------------------
 async function addPlayer() {
@@ -83,6 +87,21 @@ async function copyInvite() {
   await navigator.clipboard.writeText(inviteUrl.value)
   copied.value = true
   setTimeout(() => (copied.value = false), 2000)
+}
+
+async function deleteGame(id: string) {
+  if (deleting.value) return
+  deleting.value = id
+  deleteError.value = null
+  try {
+    await $fetch(`/api/leagues/${slug.value}/games/${id}`, { method: 'DELETE' })
+    pendingDelete.value = null
+    await refreshGames()
+  } catch {
+    deleteError.value = t('games.deleteError')
+  } finally {
+    deleting.value = null
+  }
 }
 
 // --- SEO -------------------------------------------------------------------
@@ -133,21 +152,59 @@ useSeoMeta({ title: () => league.value?.name ?? t('leagues.title') })
         <li
           v-for="g in gamesList"
           :key="g.id"
-          class="border-muted/20 bg-bg-elevated flex items-center justify-between gap-3 rounded-lg border px-4 py-3"
+          class="border-muted/20 bg-bg-elevated rounded-lg border px-4 py-3"
         >
-          <span class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span
-              v-for="p in g.participants"
-              :key="p.seat"
-              :class="p.isWinner ? 'font-semibold' : 'text-muted'"
-            >
-              {{ p.displayName }} <span class="tabular-nums">{{ p.finalScore }}</span>
+          <div class="flex items-center justify-between gap-3">
+            <span class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span
+                v-for="p in g.participants"
+                :key="p.seat"
+                :class="p.isWinner ? 'font-semibold' : 'text-muted'"
+              >
+                {{ p.displayName }} <span class="tabular-nums">{{ p.finalScore }}</span>
+              </span>
             </span>
-          </span>
-          <span class="text-muted shrink-0 text-xs">{{ t(`modes.${g.mode}.name`) }}</span>
+            <div class="flex shrink-0 items-center gap-3">
+              <span class="text-muted text-xs">{{ t(`modes.${g.mode}.name`) }}</span>
+              <template v-if="g.canManage">
+                <NuxtLink
+                  :to="localePath(`/leagues/${slug}/games/${g.id}/edit`)"
+                  class="text-accent text-xs"
+                >
+                  {{ t('games.edit') }}
+                </NuxtLink>
+                <button
+                  type="button"
+                  class="text-muted hover:text-danger text-xs transition"
+                  @click="pendingDelete = g.id"
+                >
+                  {{ t('games.delete') }}
+                </button>
+              </template>
+            </div>
+          </div>
+          <!-- Inline delete confirmation -->
+          <div
+            v-if="pendingDelete === g.id"
+            class="border-muted/15 mt-3 flex items-center justify-end gap-3 border-t pt-3"
+          >
+            <span class="text-muted text-xs">{{ t('games.deleteConfirm') }}</span>
+            <Button
+              variant="Danger"
+              size="Sm"
+              :loading="deleting === g.id"
+              @click="deleteGame(g.id)"
+            >
+              {{ t('games.delete') }}
+            </Button>
+            <button type="button" class="text-muted text-xs" @click="pendingDelete = null">
+              {{ t('games.cancel') }}
+            </button>
+          </div>
         </li>
       </ul>
       <p v-else class="text-muted">{{ t('games.noGames') }}</p>
+      <p v-if="deleteError" role="alert" class="text-danger text-sm">{{ deleteError }}</p>
     </div>
 
     <!-- Roster -->

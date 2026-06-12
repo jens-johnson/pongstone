@@ -1,11 +1,14 @@
 /* ===========================================================================
  * utils.ts — apply a finished game to its participants' Glicko-2 ratings
  *
- * One rating period per player; every other participant is an opponent, scored
+ * One rating period per entity; every other participant is an opponent, scored
  * by relative placement (handles Peridot's 1v1v1 as two opponents). All updates
- * read the PRE-game snapshot, then persist. Rating rows are created on a
- * player's first game. Best-effort: the caller logs the game first, so a failed
+ * read the PRE-game snapshot, then persist. Rating rows are created on an
+ * entity's first game. Best-effort: the caller logs the game first, so a failed
  * rating update never loses the game (recompute can rebuild from games later).
+ *
+ * An "entity" is a player (Opal/Peridot) or a team (Sapphire). A single game is
+ * all-player or all-team — `mode` tells us which column keys the rating row.
  * ========================================================================= */
 
 import { and, eq, inArray } from 'drizzle-orm'
@@ -15,22 +18,64 @@ import { useDb } from '../db'
 import { rate } from './glicko'
 import { clarityGradeFor } from './grade'
 
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+
+/** All game modes that carry ratings (every mode, currently). */
+export type RatingMode = 'opal' | 'sapphire' | 'peridot'
+
 export interface GameParticipantResult {
-  playerId: string
+  /** Set for individual modes (Opal/Peridot). */
+  playerId?: string | null
+  /** Set for team modes (Sapphire). */
+  teamId?: string | null
   /** 1-based placement (1 = winner). */
   placement: number
 }
 
+/** Which entity column a mode's rating rows are keyed by. */
+type EntityKind = 'player' | 'team'
+
+// ---------------------------------------------------------------------------
+// Entity helpers — collapse the player/team polymorphism to a single id.
+// ---------------------------------------------------------------------------
+
+/** Sapphire rates teams; the individual modes rate players. */
+function entityKindFor(mode: RatingMode): EntityKind {
+  return mode === 'sapphire' ? 'team' : 'player'
+}
+
+/** The rated entity's id for this mode, or throw if the wrong id is set. */
+function entityIdOf(p: GameParticipantResult, kind: EntityKind): string {
+  const id = kind === 'team' ? p.teamId : p.playerId
+  if (!id) throw new Error(`rating participant is missing its ${kind} id`)
+  return id
+}
+
+// ---------------------------------------------------------------------------
+// Public — apply / recompute
+// ---------------------------------------------------------------------------
+
+/**
+ * Apply one finished game to its participants' Glicko-2 ratings.
+ *
+ * Works for both individual modes (player-keyed) and Sapphire (team-keyed);
+ * the Glicko math is identical — only the rating row's key column differs.
+ * Reads a single pre-game snapshot so every participant updates against the
+ * others' ratings as they stood before the game.
+ */
 export async function updateRatingsForGame(opts: {
   leagueId: string
-  mode: 'opal' | 'peridot'
+  mode: RatingMode
   participants: GameParticipantResult[]
 }): Promise<void> {
   const { leagueId, mode, participants } = opts
   const db = useDb()
-  const playerIds = participants.map((p) => p.playerId)
+  const kind = entityKindFor(mode)
+  const ids = participants.map((p) => entityIdOf(p, kind))
 
-  // Pre-game snapshot; defaults (1500 / 350 / 0.06) for a player's first game.
+  // Pre-game snapshot; defaults (1500 / 350 / 0.06) for an entity's first game.
   const existing = await db
     .select()
     .from(ratings)
@@ -38,16 +83,19 @@ export async function updateRatingsForGame(opts: {
       and(
         eq(ratings.leagueId, leagueId),
         eq(ratings.mode, mode),
-        inArray(ratings.playerId, playerIds),
+        kind === 'team' ? inArray(ratings.teamId, ids) : inArray(ratings.playerId, ids),
       ),
     )
-  const byPlayer = new Map(existing.map((r) => [r.playerId, r]))
+  const byEntity = new Map(
+    existing.map((r) => [kind === 'team' ? r.teamId : r.playerId, r] as const),
+  )
 
   const snapshot = new Map(
     participants.map((p) => {
-      const r = byPlayer.get(p.playerId)
+      const id = entityIdOf(p, kind)
+      const r = byEntity.get(id)
       return [
-        p.playerId,
+        id,
         {
           rowId: r?.id ?? null,
           rating: r?.rating ?? 1500,
@@ -57,17 +105,18 @@ export async function updateRatingsForGame(opts: {
           wins: r?.wins ?? 0,
           peak: r?.peakRating ?? null,
         },
-      ]
+      ] as const
     }),
   )
 
-  // Compute every player's new rating from the shared snapshot.
+  // Compute every entity's new rating from the shared snapshot.
   const writes = participants.map((p) => {
-    const me = snapshot.get(p.playerId)!
+    const id = entityIdOf(p, kind)
+    const me = snapshot.get(id)!
     const results = participants
-      .filter((o) => o.playerId !== p.playerId)
+      .filter((o) => entityIdOf(o, kind) !== id)
       .map((o) => {
-        const opp = snapshot.get(o.playerId)!
+        const opp = snapshot.get(entityIdOf(o, kind))!
         const score = p.placement < o.placement ? 1 : p.placement > o.placement ? 0 : 0.5
         return { opponentRating: opp.rating, opponentRd: opp.rd, score }
       })
@@ -75,7 +124,7 @@ export async function updateRatingsForGame(opts: {
     const gamesPlayed = me.gamesPlayed + 1
     return {
       rowId: me.rowId,
-      playerId: p.playerId,
+      entityId: id,
       next,
       gamesPlayed,
       wins: me.wins + (p.placement === 1 ? 1 : 0),
@@ -84,7 +133,7 @@ export async function updateRatingsForGame(opts: {
     }
   })
 
-  // Persist (sequential — at most 3 small writes per game).
+  // Persist (sequential — at most a handful of small writes per game).
   for (const w of writes) {
     if (w.rowId) {
       await db
@@ -103,7 +152,8 @@ export async function updateRatingsForGame(opts: {
     } else {
       await db.insert(ratings).values({
         leagueId,
-        playerId: w.playerId,
+        // Polymorphic key — exactly one of player/team per the schema XOR check.
+        ...(kind === 'team' ? { teamId: w.entityId } : { playerId: w.entityId }),
         mode,
         rating: w.next.rating,
         ratingDeviation: w.next.rd,
@@ -120,8 +170,10 @@ export async function updateRatingsForGame(opts: {
 /**
  * Rebuild a league's ratings from scratch by replaying every completed game in
  * chronological order. The source of truth is the games themselves, so this
- * also backfills games logged before ratings existed and recovers from any
- * skipped best-effort update. Individual-player modes only for now.
+ * also backfills games logged before ratings existed, recovers from any skipped
+ * best-effort update, and is the correct way to settle ratings after a game is
+ * edited or deleted. Covers all modes (Opal/Peridot player ratings + Sapphire
+ * team ratings).
  */
 export async function recomputeLeagueRatings(leagueId: string): Promise<void> {
   const db = useDb()
@@ -136,13 +188,23 @@ export async function recomputeLeagueRatings(leagueId: string): Promise<void> {
   })
 
   for (const game of played) {
-    if (game.mode !== 'opal' && game.mode !== 'peridot') continue
-    const parts = game.participants.filter((p) => p.playerId !== null && p.placement !== null)
+    const mode = game.mode as RatingMode
+    const kind = entityKindFor(mode)
+
+    // Keep only participants with a placement and the id this mode rates.
+    const parts = game.participants.filter(
+      (p) => p.placement !== null && (kind === 'team' ? p.teamId !== null : p.playerId !== null),
+    )
     if (parts.length < 2) continue
+
     await updateRatingsForGame({
       leagueId,
-      mode: game.mode,
-      participants: parts.map((p) => ({ playerId: p.playerId!, placement: p.placement! })),
+      mode,
+      participants: parts.map((p) => ({
+        playerId: p.playerId,
+        teamId: p.teamId,
+        placement: p.placement!,
+      })),
     })
   }
 }
