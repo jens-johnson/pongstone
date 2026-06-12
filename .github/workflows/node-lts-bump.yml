@@ -76,7 +76,7 @@ jobs:
 
       - name: Create PR
         if: steps.diff.outputs.needs_bump == 'true'
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: chore/node-lts-bump
           commit-message: 'chore(deps): bump Node LTS to ${{ steps.diff.outputs.target }}'
