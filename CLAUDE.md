@@ -852,23 +852,29 @@ Playwright stores baselines under `tests/e2e/home.e2e.spec.ts-snapshots/`,
 keyed by OS (`-darwin.png`, `-linux.png`, `-win32.png`). The `.gitignore`
 **only commits `-linux.png` baselines** — those are CI's source of truth.
 
+**The E2E `webServer` boots the full Nitro app** (`pnpm build && pnpm preview`),
+so `validate-env` must be satisfied or the server never comes up and every test
+fails before a snapshot is compared. The CI E2E job passes throwaway `NUXT_*`
+env for this (`NUXT_DATABASE_URL`, `NUXT_SESSION_PASSWORD`, `NUXT_OAUTH_*` — the
+public landing page never queries the DB, so the dummy DSN is never dialed). Set
+the same locally if you run E2E without a real `.env`.
+
 Workflows:
 
 - **Local dev (Mac/Windows):** Baselines regenerate on first `pnpm test:e2e`
   via the `'missing'` policy. They live untracked and are not authoritative.
-- **CI:** Runs against the committed `-linux.png` baselines. If they don't
-  exist (new project, or after a baseline-invalidating change), CI will fail
-  on snapshot tests.
-- **Regenerating Linux baselines locally:**
-
-  ```bash
-  docker run --rm -v "$PWD":/work -w /work \
-    mcr.microsoft.com/playwright:v1.60.0-jammy \
-    bash -c "corepack enable && pnpm install --frozen-lockfile && \
-             pnpm test:e2e:update-snapshots"
-  git add tests/e2e/**/*-linux.png
-  git commit -m "test(e2e): bake Linux snapshot baselines"
-  ```
+- **CI:** Runs against the committed `-linux.png` baselines on **`ubuntu-latest`**
+  (not a container). If they don't exist (new project, or after a
+  baseline-invalidating change), CI fails on the snapshot test.
+- **Regenerating Linux baselines:** generate them on **`ubuntu-latest`** so the
+  font rendering matches the CI runner — NOT the `mcr.microsoft.com/playwright`
+  container (its rendering differs from the runner and yields baselines that
+  fail in CI). Docker isn't usable in the sandbox anyway. The reliable path is a
+  throwaway `workflow_dispatch`/push GitHub Action that runs
+  `PW_UPDATE=1 pnpm exec playwright test` (the `PW_UPDATE=1` hook in
+  `playwright.config.ts` forces `updateSnapshots: 'all'`) with the dummy env
+  above, uploads `tests/e2e/**/*-linux.png` as an artifact; then
+  `gh run download` it, `git add` the PNGs, and remove the temp workflow.
 
 ---
 
