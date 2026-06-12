@@ -1,23 +1,23 @@
 /* ===========================================================================
  * index.post.ts — POST /api/leagues/:slug/games
  *
- * Register a retroactive game (Opal/Peridot). Any league member may log one.
- * Game + participants are inserted atomically; the dedup EXCLUDE constraint
- * rejects a same-player-set + mode within 5 minutes (surfaced as 409).
+ * Register a retroactive game (Opal/Sapphire/Peridot). Any league member may
+ * log one. Game + participants are inserted atomically; the dedup EXCLUDE
+ * constraint rejects a same-entity-set + mode within 5 minutes (surfaced 409).
  * ========================================================================= */
 
 import { randomUUID } from 'node:crypto'
 
-import { and, eq, inArray, isNull } from 'drizzle-orm'
-
-import { gameParticipants, games, players } from '../../../../database/schema'
+import { gameParticipants, games } from '../../../../database/schema'
 import { useDb } from '../../../../utils/db'
 import { updateRatingsForGame } from '../../../../utils/rating/utils'
 import { LeaguesError, LeaguesErrorCode } from '../../error'
 import { loadLeagueBySlug, requireMembership } from '../../utils'
+import { playerIdsForPayload, prepareGame } from './register'
+import { loadRosterNames } from './roster'
 import { createGameSchema } from './types'
 import type { GameSummary } from './types'
-import { buildDedupeKey, computeStandings, isExclusionViolation } from './utils'
+import { isExclusionViolation } from './utils'
 
 export default defineEventHandler(async (event): Promise<GameSummary> => {
   const { user } = await requireUserSession(event)
@@ -36,30 +36,14 @@ export default defineEventHandler(async (event): Promise<GameSummary> => {
     const league = await loadLeagueBySlug(slug)
     await requireMembership(league.id, user.id)
 
+    const payload = parsed.data
+    const { mode, targetScore } = payload
+
+    // Validate the roster, then resolve the payload into rows (teams included).
+    const nameById = await loadRosterNames(league.id, playerIdsForPayload(payload))
+    const prepared = await prepareGame({ leagueId: league.id, payload, nameById })
+
     const db = useDb()
-    const { mode, targetScore, participants } = parsed.data
-    const playerIds = participants.map((p) => p.playerId)
-
-    // Every participant must be a live roster entry of THIS league.
-    const roster = await db
-      .select({ id: players.id, displayName: players.displayName })
-      .from(players)
-      .where(
-        and(
-          eq(players.leagueId, league.id),
-          inArray(players.id, playerIds),
-          isNull(players.deletedAt),
-        ),
-      )
-    if (roster.length !== playerIds.length) {
-      throw new LeaguesError(
-        LeaguesErrorCode.NotFound,
-        'One or more players are not on this league roster',
-      )
-    }
-    const nameById = new Map(roster.map((r) => [r.id, r.displayName]))
-
-    const standings = computeStandings(participants.map((p) => p.score))
     const gameId = randomUUID()
     const startedAt = new Date()
 
@@ -72,20 +56,11 @@ export default defineEventHandler(async (event): Promise<GameSummary> => {
         status: 'completed',
         capture: 'retroactive',
         targetScore,
-        dedupeKey: buildDedupeKey(mode, playerIds),
+        dedupeKey: prepared.dedupeKey,
         startedAt,
         createdBy: user.id,
       }),
-      ...participants.map((p, i) =>
-        db.insert(gameParticipants).values({
-          gameId,
-          playerId: p.playerId,
-          seat: i,
-          finalScore: p.score,
-          placement: standings[i]!.placement,
-          isWinner: standings[i]!.isWinner,
-        }),
-      ),
+      ...prepared.participantRows.map((r) => db.insert(gameParticipants).values({ gameId, ...r })),
     ])
 
     // Update Glicko-2 ratings — best-effort; the game is already logged.
@@ -93,10 +68,7 @@ export default defineEventHandler(async (event): Promise<GameSummary> => {
       await updateRatingsForGame({
         leagueId: league.id,
         mode,
-        participants: participants.map((p, i) => ({
-          playerId: p.playerId,
-          placement: standings[i]!.placement,
-        })),
+        participants: prepared.ratingParticipants,
       })
     } catch (ratingErr) {
       console.error('[games] rating update failed (game still logged):', ratingErr)
@@ -107,14 +79,8 @@ export default defineEventHandler(async (event): Promise<GameSummary> => {
       mode,
       targetScore,
       startedAt: startedAt.toISOString(),
-      participants: participants.map((p, i) => ({
-        playerId: p.playerId,
-        displayName: nameById.get(p.playerId) ?? '',
-        seat: i,
-        finalScore: p.score,
-        placement: standings[i]!.placement,
-        isWinner: standings[i]!.isWinner,
-      })),
+      canManage: true,
+      participants: prepared.summaryParticipants,
     }
   } catch (err) {
     if (isExclusionViolation(err)) {

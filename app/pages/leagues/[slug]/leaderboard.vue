@@ -15,7 +15,7 @@ const localePath = useLocalePath()
 const route = useRoute()
 
 // --- Constants -------------------------------------------------------------
-const MODES = ['opal', 'peridot'] as const
+const MODES = ['opal', 'sapphire', 'peridot'] as const
 
 // --- Data fetching ---------------------------------------------------------
 const slug = computed(() => String(route.params.slug))
@@ -34,6 +34,10 @@ const recomputing = ref(false)
 // --- Computed --------------------------------------------------------------
 const rows = computed(() => board.value?.[activeMode.value] ?? [])
 const isCommissioner = computed(() => league.value?.role === 'commissioner')
+// Sapphire ranks teams; the individual modes rank players.
+const entrantLabel = computed(() =>
+  activeMode.value === 'sapphire' ? t('leaderboard.team') : t('leaderboard.player'),
+)
 
 // --- Functions -------------------------------------------------------------
 async function recompute() {
@@ -88,14 +92,14 @@ useSeoMeta({ title: () => t('leaderboard.title') })
         <thead class="bg-bg-elevated text-muted">
           <tr>
             <th class="px-4 py-3 font-medium">{{ t('leaderboard.rank') }}</th>
-            <th class="px-4 py-3 font-medium">{{ t('leaderboard.player') }}</th>
+            <th class="px-4 py-3 font-medium">{{ entrantLabel }}</th>
             <th class="px-4 py-3 font-medium">{{ t('leaderboard.grade') }}</th>
             <th class="px-4 py-3 text-right font-medium">{{ t('leaderboard.rating') }}</th>
             <th class="px-4 py-3 text-right font-medium">{{ t('leaderboard.record') }}</th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="r in rows" :key="r.playerId" class="border-muted/15 border-t">
+          <tr v-for="r in rows" :key="r.id" class="border-muted/15 border-t">
             <td class="text-muted px-4 py-3 tabular-nums">{{ r.rank }}</td>
             <td class="px-4 py-3 font-medium">{{ r.displayName }}</td>
             <td class="px-4 py-3">

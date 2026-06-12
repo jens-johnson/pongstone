@@ -42,7 +42,10 @@ export default defineConfig({
       maxDiffPixelRatio: 0.01,
     },
   },
-  updateSnapshots: process.env.CI ? 'none' : 'missing',
+  // CI is strict (never auto-update); locally we fill in only missing
+  // baselines. `PW_UPDATE=1` forces a full refresh — the e2e-baselines
+  // workflow sets it to (re)generate the committed Linux PNGs on a runner.
+  updateSnapshots: process.env.PW_UPDATE === '1' ? 'all' : process.env.CI ? 'none' : 'missing',
 
   // Responsive matrix — each project also runs the same tests with a
   // reduced-motion + dark-mode emulated context so we catch regressions in
