@@ -33,7 +33,26 @@
   "landing": {
     "title": "Pongstone — gemology-themed ping-pong leagues",
     "tagline": "Every point is a gem. Run leagues, track scores, climb the clarity ranks.",
-    "cta": "Get started"
+    "cta": "Get started",
+    "scroll": "Scroll",
+    "modes": {
+      "heading": "Every point is a gem",
+      "sub": "Three ways to play, each cut its own way.",
+      "opal": "Singles. One on one, first to settle the facet.",
+      "sapphire": "Doubles. Two players cut as one.",
+      "peridot": "Cut-throat triples. Every server for themselves."
+    },
+    "cs": {
+      "heading": "Graded on the 4 Cs",
+      "sub": "Your game, appraised like a gemstone.",
+      "cut": { "name": "Cut", "desc": "Skill — your Glicko rating, refined every match." },
+      "color": { "name": "Color", "desc": "Dominance — how decisively you win." },
+      "clarity": { "name": "Clarity", "desc": "Consistency — flawless play, few errors." },
+      "carat": { "name": "Carat", "desc": "Volume — the weight of games you log." }
+    },
+    "cta2": {
+      "heading": "Ready to climb the clarity ranks?"
+    }
   },
   "leagues": {
     "title": "Your leagues",
