@@ -33,7 +33,29 @@
   "landing": {
     "title": "Pongstone — ligas de ping-pong con temática de gemología",
     "tagline": "Cada punto es una gema. Organiza ligas, registra marcadores y sube en los rangos de claridad.",
-    "cta": "Comenzar"
+    "cta": "Comenzar",
+    "scroll": "Desliza",
+    "modes": {
+      "heading": "Cada punto es una gema",
+      "sub": "Tres formas de jugar, cada una con su propio tallado.",
+      "opal": "Individual. Uno contra uno, el primero en tallar la faceta.",
+      "sapphire": "Dobles. Dos jugadores tallados como uno.",
+      "peridot": "Todos contra todos. Cada sacador va por su cuenta."
+    },
+    "cs": {
+      "heading": "Calificado por las 4 Cs",
+      "sub": "Tu juego, tasado como una gema.",
+      "cut": {
+        "name": "Talla",
+        "desc": "Habilidad: tu puntuación Glicko, pulida en cada partido."
+      },
+      "color": { "name": "Color", "desc": "Dominio: lo contundente de tus victorias." },
+      "clarity": { "name": "Claridad", "desc": "Constancia: juego impecable, pocos errores." },
+      "carat": { "name": "Quilates", "desc": "Volumen: el peso de los partidos que registras." }
+    },
+    "cta2": {
+      "heading": "¿Listo para subir en los rangos de claridad?"
+    }
   },
   "leagues": {
     "title": "Tus ligas",
