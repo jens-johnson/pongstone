@@ -78,7 +78,7 @@
     "drizzle-kit": "^0.31.10",
     "eslint": "^9.16.0",
     "eslint-config-prettier": "^9.1.0",
-    "eslint-plugin-perfectionist": "^4.0.0",
+    "eslint-plugin-perfectionist": "^5.9.0",
     "eslint-plugin-vuejs-accessibility": "^2.4.0",
     "figlet": "^1.8.0",
     "happy-dom": "^15.11.0",
