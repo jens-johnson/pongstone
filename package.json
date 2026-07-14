@@ -81,7 +81,7 @@
     "eslint-plugin-perfectionist": "^4.0.0",
     "eslint-plugin-vuejs-accessibility": "^2.4.0",
     "figlet": "^1.8.0",
-    "happy-dom": "^15.11.0",
+    "happy-dom": "^20.10.2",
     "lefthook": "^1.10.0",
     "lint-staged": "^15.2.0",
     "npm-run-all2": "^7.0.0",
